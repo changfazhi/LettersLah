@@ -8,6 +8,19 @@
 * **Built for:** *JustBuildLah with Gemini 4 for Everyone* (Google · Google DeepMind · 65labs, Singapore — 5 Dec 2026)
 * **Track:** Technical Developers
 
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/senior-mode.jpg" alt="Senior Mode: choose a spoken language and hold a letter up to the camera"><br><sub><b>Senior Mode</b> — pick a language, hold up a letter, hear it explained aloud</sub></td>
+<td width="50%"><img src="docs/screenshots/family-dashboard.jpg" alt="Family Mode dashboard with live sync, suspicious-letter alert and net payable"><br><sub><b>Family Mode</b> — live household dashboard, scam alerts and calendar export</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/family-ledger.jpg" alt="Letter verification and audit ledger"><br><sub><b>Audit ledger</b> — each letter's amount, arithmetic check and official-source grounding</sub></td>
+<td width="50%"><img src="docs/screenshots/tech-eval.jpg" alt="Architecture and verification benchmark showing 9 of 9 passed"><br><sub><b>Tech &amp; Eval</b> — two-stage Gemini pipeline and the 9/9 verification benchmark</sub></td>
+</tr>
+</table>
+
 ---
 
 ## Why LetterLah?
