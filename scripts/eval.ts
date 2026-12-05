@@ -4,6 +4,7 @@ import { GoogleGenAI } from "@google/genai";
 import { buildVerifierPrompt } from "../src/lib/prompts";
 import {
   VerificationResultSchema,
+  type HealthStatus,
   type LetterRecord,
   type LetterType,
   type VerificationResult,
@@ -17,7 +18,10 @@ interface SampleManifestEntry {
   letterType: LetterType;
   amountSgd: number | null;
   dueDate: string | null;
-  accountRefLast4: string | null;
+  accountRefLast4?: string | null;
+  eventTime?: string | null;
+  location?: string | null;
+  healthStatus?: HealthStatus | null;
   expectedConfidence: "high" | "medium" | "low";
   isSuspicious: boolean;
 }
@@ -39,6 +43,11 @@ interface SampleEvalOutcome {
     letterType: LetterType;
     amountSgd: number | null;
     dueDate: string | null;
+    eventTime: string | null;
+    location: string | null;
+    preparationInstructions: string | null;
+    healthStatus: HealthStatus | null;
+    actionRequired: string | null;
     confidence: "high" | "medium" | "low";
     officialPayeeVerified: boolean;
     officialContactOrUrl: string | null;
@@ -125,6 +134,12 @@ function extractJsonObject(rawText: string): unknown {
 }
 
 function normalizeVerification(result: VerificationResult): VerificationResult {
+  if (
+    result.letterType === "appointment" ||
+    result.letterType === "health_result"
+  ) {
+    return { ...result, amountSgd: null };
+  }
   if (
     result.letterType === "rebate" &&
     result.amountSgd !== null &&
@@ -269,6 +284,11 @@ async function main(): Promise<void> {
           amountSgd: verified.amountSgd,
           dueDate: verified.dueDate,
           accountRefLast4: verified.accountRefLast4,
+          eventTime: verified.eventTime ?? null,
+          location: verified.location ?? null,
+          preparationInstructions: verified.preparationInstructions ?? null,
+          healthStatus: verified.healthStatus ?? null,
+          actionRequired: verified.actionRequired ?? null,
           summaryInUserLanguage: verified.summaryInUserLanguage,
           language: "en",
           liveDraft: null,
@@ -296,6 +316,11 @@ async function main(): Promise<void> {
           letterType: verified.letterType,
           amountSgd: verified.amountSgd,
           dueDate: verified.dueDate,
+          eventTime: verified.eventTime ?? null,
+          location: verified.location ?? null,
+          preparationInstructions: verified.preparationInstructions ?? null,
+          healthStatus: verified.healthStatus ?? null,
+          actionRequired: verified.actionRequired ?? null,
           confidence: verified.confidence,
           officialPayeeVerified: verified.checks.officialPayeeVerified,
           officialContactOrUrl: verified.checks.officialContactOrUrl,

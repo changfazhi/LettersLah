@@ -76,6 +76,11 @@ function extractJsonObject(rawText: string): unknown {
 function normalizeVerification(result: VerificationResult): VerificationResult {
   let amountSgd = result.amountSgd;
   if (
+    result.letterType === "appointment" ||
+    result.letterType === "health_result"
+  ) {
+    amountSgd = null;
+  } else if (
     result.letterType === "rebate" &&
     amountSgd !== null &&
     amountSgd > 0
@@ -245,6 +250,11 @@ export async function POST(request: NextRequest) {
       amountSgd: verification.amountSgd,
       dueDate: verification.dueDate,
       accountRefLast4: verification.accountRefLast4,
+      eventTime: verification.eventTime ?? null,
+      location: verification.location ?? null,
+      preparationInstructions: verification.preparationInstructions ?? null,
+      healthStatus: verification.healthStatus ?? null,
+      actionRequired: verification.actionRequired ?? null,
       summaryInUserLanguage: verification.summaryInUserLanguage,
       language,
       liveDraft: liveDraft ?? null,

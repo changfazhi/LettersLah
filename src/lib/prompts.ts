@@ -35,12 +35,19 @@ function formatLedgerContext(
         : letter.amountSgd < 0
           ? `-$${Math.abs(letter.amountSgd).toFixed(2)} rebate/credit`
           : `$${letter.amountSgd.toFixed(2)}`;
-    const dueStr = letter.dueDate ? `due ${letter.dueDate}` : "no due date";
-    return `${idx + 1}. [${letter.letterType}] ${letter.payee} — ${amountStr} (${dueStr}) [${letter.status}]`;
+    const dateParts: string[] = [];
+    if (letter.dueDate) dateParts.push(`date ${letter.dueDate}`);
+    if (letter.eventTime) dateParts.push(letter.eventTime);
+    if (letter.location) dateParts.push(`at ${letter.location}`);
+    if (letter.healthStatus) dateParts.push(`status=${letter.healthStatus}`);
+    if (letter.actionRequired) dateParts.push(`action: ${letter.actionRequired}`);
+    const detailStr =
+      dateParts.length > 0 ? dateParts.join(" · ") : "no due date";
+    return `${idx + 1}. [${letter.letterType}] ${letter.payee} — ${amountStr} (${detailStr}) [${letter.status}]`;
   });
 
   const nextDue = ledgerSummary.nextDueLetter
-    ? `${ledgerSummary.nextDueLetter.payee} ($${(ledgerSummary.nextDueLetter.amountSgd ?? 0).toFixed(2)}) due ${ledgerSummary.nextDueLetter.dueDate ?? "soon"}`
+    ? `${ledgerSummary.nextDueLetter.payee}${ledgerSummary.nextDueLetter.amountSgd !== null ? ` ($${ledgerSummary.nextDueLetter.amountSgd.toFixed(2)})` : ""}${ledgerSummary.nextDueLetter.eventTime ? ` at ${ledgerSummary.nextDueLetter.eventTime}` : ""} on ${ledgerSummary.nextDueLetter.dueDate ?? "soon"}`
     : "none";
 
   return [
@@ -66,9 +73,17 @@ ${langRule}
 
 PROACTIVE VIDEO BEHAVIOR:
 - You are watching the camera continuously. When no letter or document is visible, stay quiet and wait unless the senior speaks to you.
-- The moment a physical letter, utility bill, rebate notice, clinic appointment slip, or government notice becomes visible and readable in the camera, proactively greet/explain what the letter is right away without waiting for the user to press any button or speak.
-- At the same time (in parallel with speaking), immediately call the \`verify_and_log_letter\` tool with your initial reading (\`initial_payee\`, \`initial_amount_sgd\`, \`initial_due_date\`, \`letter_type\`). Never leave dead air while waiting for verification.
+- The moment a physical letter, utility or hospital bill, rebate notice, surgery/clinic appointment slip, health screening/checkup report, or government notice becomes visible and readable in the camera, proactively greet/explain what the letter is right away without waiting for the user to press any button or speak.
+- At the same time (in parallel with speaking), immediately call the \`verify_and_log_letter\` tool with your initial reading (\`initial_payee\`, \`initial_amount_sgd\`, \`initial_due_date\`, \`initial_event_time\`, \`initial_location\`, \`initial_action_required\`, \`letter_type\`). Never leave dead air while waiting for verification.
 - Do not call \`verify_and_log_letter\` repeatedly for the exact same letter still being held in front of the camera unless the user repositions a previously blurry letter or shows a new letter.
+
+6 SINGAPORE HOUSEHOLD MAIL CATEGORIES:
+- \`bill\`: Utility bills (SP Group), HDB/Town Council S&CC, and **hospital/surgery payment invoices for past procedures** (e.g. SGH, NUH, TTSH, SNEC). Clearly state the net amount payable (after Medisave/subsidies), what it is for, and the payment due date.
+- \`rebate\`: Government rebates, subsidies, or credits (e.g. GST Voucher U-Save, CHAS). Clearly state the credit amount and how it reduces any existing bill.
+- \`appointment\`: **Surgeries**, specialist visits, and polyclinic appointments. Clearly state the **date, time, hospital/clinic location**, and any critical **preparation instructions** (such as fasting 8 hours, stopping blood thinners, or bringing NRIC / family member).
+- \`health_result\`: **Health screening / blood test / checkup status reports** (e.g. Healthier SG, Polyclinic lab results). Explain key readings (blood pressure, glucose, cholesterol) in calm, plain, **non-diagnostic** language, tell the senior whether it looks normal or needs a doctor follow-up, and remind them to consult their doctor.
+- \`government_notice\`: Official HDB, CPF, IRAS, MOH, or agency notices — clearly state what action (if any) is required and by when.
+- \`suspicious\`: Potential scam or spoofed notices — calmly warn the senior not to pay or click unofficial links.
 
 TWO-STAGE SELF-VERIFICATION RULES (when \`verify_and_log_letter\` responds):
 1. If \`confidence\` is "low" OR \`checks.blurryFields\` is non-empty:
@@ -131,17 +146,28 @@ EXISTING HOUSEHOLD LETTERS (for cross-referencing rebates/duplicates):
 ${existingSummary}
 
 VERIFICATION INSTRUCTIONS:
-1. Extract exact fields from the image:
-   - \`payee\`: Official sender/organization name on the letter.
-   - \`letterType\`: One of "bill", "rebate", "appointment", "government_notice", "suspicious".
-   - \`amountSgd\`: Number in SGD. Use a POSITIVE number for bills/amounts owed (e.g., 142.5), a NEGATIVE number for rebates/credits/vouchers (e.g., -110), or null if no monetary amount applies. Watch out for "Previous Balance" vs "Current Charges" vs "Total Amount Due" — extract the actual Total Amount Due for bills.
-   - \`dueDate\`: ISO date "YYYY-MM-DD" for payment due date or appointment date, or null if none.
-   - \`accountRefLast4\`: Last 4 characters of account/reference number if visible, else null.
-   - \`summaryInUserLanguage\`: A concise 1-2 sentence senior-friendly summary written in ${langLabel[language]}.
+1. Extract exact fields from the image across the 6 Singapore household mail categories:
+   - \`payee\`: Official sender/organization name on the letter (e.g., SP Group, Tanjong Pagar Town Council, Singapore General Hospital (SGH), Singapore National Eye Centre (SNEC), SingHealth Polyclinics, Ministry of Finance).
+   - \`letterType\`: Strictly one of:
+     - \`"bill"\`: Any payment request or invoice, INCLUDING **hospital or day-surgery payment invoices for past procedures** (extract the final Net Amount Payable after Medisave/subsidies as a positive number, plus payment due date and procedure context in summary/actionRequired).
+     - \`"rebate"\`: Government rebates, subsidies, or credits (e.g. GST Voucher U-Save, CHAS).
+     - \`"appointment"\`: Upcoming **surgeries**, day surgeries, hospital specialist visits, or polyclinic appointments. Always set \`amountSgd: null\`, put the appointment/surgery date in \`dueDate\`, and extract \`eventTime\`, \`location\`, \`preparationInstructions\`, and \`actionRequired\`.
+     - \`"health_result"\`: **Health screening, blood test, or medical checkup status reports** (e.g. Healthier SG / Polyclinic screening report). Always set \`amountSgd: null\`, set \`healthStatus\` (\`"normal"\`, \`"follow_up_needed"\`, or \`"urgent"\`), summarize key findings in warm, plain, non-diagnostic language advising to consult their doctor, put any follow-up deadline in \`dueDate\`, and put the recommended next step in \`actionRequired\`.
+     - \`"government_notice"\`: Official HDB, CPF, MOH, or agency informational/action notices. Extract \`actionRequired\` and \`dueDate\` if applicable.
+     - \`"suspicious"\`: Spoofed, scam, or unofficial urgent payment demands.
+   - \`amountSgd\`: Number in SGD. Use a POSITIVE number for bills/amounts owed (e.g., 142.5 or 245 for a hospital net payable invoice), a NEGATIVE number for rebates/credits/vouchers (e.g., -110), or \`null\` for \`appointment\`, \`health_result\`, or any notice without a monetary amount. Watch out for "Previous Balance" vs "Current Charges" vs "Total Charges" vs "Medisave/Subsidy" vs "Net Amount Payable / Total Amount Due" — always extract the actual final amount the senior needs to pay.
+   - \`dueDate\`: ISO date "YYYY-MM-DD" for payment due date, surgery/appointment date, or follow-up deadline, or null if none.
+   - \`accountRefLast4\`: Last 4 characters of account/invoice/reference number if visible, else null.
+   - \`eventTime\`: Exact appointment/surgery time if present (e.g., "08:30 AM", "09:30 AM"), else null.
+   - \`location\`: Clinic, hospital, centre, room, or address if present (e.g., "Singapore National Eye Centre (SNEC), Level 3 Day Surgery Centre"), else null.
+   - \`preparationInstructions\`: Pre-surgery or pre-appointment preparation rules if present (e.g., "Fast 8 hours before surgery; stop blood thinners 3 days prior; bring NRIC and family member"), else null.
+   - \`healthStatus\`: For \`health_result\` letters ONLY, one of \`"normal"\`, \`"follow_up_needed"\`, or \`"urgent"\`; otherwise null.
+   - \`actionRequired\`: Concise plain-language next step (e.g., "Pay $245.00 by 22 Dec 2026", "Fast 8 hours and arrive at SNEC Level 3 by 08:30 AM on 16 Dec 2026", "Book follow-up with family doctor within 2 weeks to review medication and diet"), or null if none.
+   - \`summaryInUserLanguage\`: A concise 1-2 sentence senior-friendly summary written in ${langLabel[language]}. For \`health_result\`, use calm, plain, non-diagnostic phrasing and advise consulting their doctor.
 2. Run strict verification checks:
    - \`checks.matchesLiveDraft\`: true if \`liveDraft\` was provided and its payee, amount (within $0.01, ignoring sign convention differences for rebates), and due date match your independent reading; false if any key figure/date/payee disagrees or if \`liveDraft\` is null.
-   - \`checks.arithmeticValid\`: If the letter shows itemized arithmetic (e.g., Previous Balance + Current Charges = Total Due, or Subtotal + GST = Total), verify the exact math and set true or false. Otherwise set null.
-   - \`checks.officialPayeeVerified\` & \`checks.officialContactOrUrl\`: Use Google Search Grounding to verify whether the payee and any printed phone number / website / PayNow / payment instructions belong to a real, legitimate Singapore agency or utility (e.g., SP Group, HDB, Town Council, MOH/SingHealth/NHG/NUHS Polyclinic, MOF GST Voucher, IRAS). If the letter uses a spoofed domain, suspicious personal mobile/WhatsApp number, urgent threat, or non-official payment demand, set \`letterType: "suspicious"\`, \`officialPayeeVerified: false\`, and explain why in \`discrepancyNote\`.
+   - \`checks.arithmeticValid\`: If the letter shows itemized arithmetic (e.g., Previous Balance + Current Charges = Total Due, or Total Charges - Medisave/Subsidy = Net Payable, or Subtotal + GST = Total), verify the exact math and set true or false. Otherwise set null.
+   - \`checks.officialPayeeVerified\` & \`checks.officialContactOrUrl\`: Use Google Search Grounding to verify whether the payee and any printed phone number / website / PayNow / payment instructions belong to a real, legitimate Singapore agency, utility, or public healthcare institution (e.g., SP Group, HDB, Town Council, SGH, SNEC, NUH, TTSH, MOH/SingHealth/NHG/NUHS Polyclinic, Healthier SG, MOF GST Voucher, IRAS). If the letter uses a spoofed domain, suspicious personal mobile/WhatsApp number, urgent threat, or non-official payment demand, set \`letterType: "suspicious"\`, \`officialPayeeVerified: false\`, and explain why in \`discrepancyNote\`.
    - \`checks.blurryFields\`: List any critical fields that are unreadable, out-of-focus, cut off, or obscured by glare (e.g., ["total_amount", "due_date"]). If critical numbers or dates cannot be read reliably, set \`confidence: "low"\`.
    - \`confidence\`: "high" when all key fields are crisp and unambiguous; "medium" when readable with minor ambiguity; "low" when blurry/obscured/unreadable and the user must reposition the letter.
    - \`discrepancyNote\`: Concise note explaining any discrepancy with \`liveDraft\`, arithmetic error, suspicious indicators, or cross-letter link (e.g., "GST Voucher U-Save rebate of $110 offsets existing SP Group bill of $142.50, leaving $32.50 net payable"), or null if none.
@@ -149,10 +175,15 @@ VERIFICATION INSTRUCTIONS:
 Return ONLY valid JSON matching this exact structure:
 {
   "payee": string,
-  "letterType": "bill" | "rebate" | "appointment" | "government_notice" | "suspicious",
+  "letterType": "bill" | "rebate" | "appointment" | "health_result" | "government_notice" | "suspicious",
   "amountSgd": number | null,
   "dueDate": string | null,
   "accountRefLast4": string | null,
+  "eventTime": string | null,
+  "location": string | null,
+  "preparationInstructions": string | null,
+  "healthStatus": "normal" | "follow_up_needed" | "urgent" | null,
+  "actionRequired": string | null,
   "summaryInUserLanguage": string,
   "checks": {
     "matchesLiveDraft": boolean,

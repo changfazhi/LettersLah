@@ -43,9 +43,11 @@ import { buildLiveSystemPrompt } from "@/lib/prompts";
 import {
   LANGUAGE_OPTIONS,
   LetterTypeSchema,
+  type HealthStatus,
   type HouseholdSummary,
   type LanguageCode,
   type LetterRecord,
+  type LetterType,
   type LiveDraft,
   type VerificationResult,
 } from "@/lib/types";
@@ -72,7 +74,14 @@ type VerifyBannerState =
   | {
       kind: "verified";
       payee: string;
+      letterType: LetterType;
       amountSgd: number | null;
+      dueDate: string | null;
+      eventTime: string | null;
+      location: string | null;
+      preparationInstructions: string | null;
+      healthStatus: HealthStatus | null;
+      actionRequired: string | null;
       officialUrl: string | null;
     }
   | {
@@ -81,6 +90,9 @@ type VerifyBannerState =
       oldAmount: number | null;
       newAmount: number | null;
       note: string | null;
+      eventTime: string | null;
+      location: string | null;
+      healthStatus: HealthStatus | null;
     }
   | {
       kind: "suspicious";
@@ -104,6 +116,9 @@ interface SampleManifestEntry {
   letterType: string;
   amountSgd: number | null;
   dueDate: string | null;
+  eventTime?: string | null;
+  location?: string | null;
+  healthStatus?: string | null;
   expectedConfidence: string;
   isSuspicious: boolean;
 }
@@ -129,23 +144,38 @@ const LIVE_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: "verify_and_log_letter",
     description:
-      "Trigger when a physical letter, utility bill, rebate notice, clinic slip, or government letter is clearly visible in the camera. Captures a high-resolution frame to independently verify exact SGD amounts, dates, and official Singapore payee before saving.",
+      "Trigger when a physical letter, utility/hospital bill, rebate notice, clinic/surgery appointment slip, health screening report, or government letter is clearly visible in the camera. Captures a high-resolution frame to independently verify exact SGD amounts, dates, times, locations, preparation instructions, health status, and official Singapore payee before saving.",
     parameters: {
       type: Type.OBJECT,
       properties: {
         initial_payee: {
           type: Type.STRING,
-          description: "Sender or agency name read from the letter.",
+          description: "Sender, hospital, clinic, or agency name read from the letter.",
         },
         initial_amount_sgd: {
           type: Type.NUMBER,
           description:
-            "Initial dollar amount in SGD read from the letter (positive for bills, negative or positive for rebates).",
+            "Initial dollar amount in SGD read from the letter (positive for bills/hospital invoices, negative or positive for rebates; omit for appointments or health results without fees).",
         },
         initial_due_date: {
           type: Type.STRING,
           description:
-            "Due date or appointment date in YYYY-MM-DD format if visible.",
+            "Payment due date, appointment/surgery date, or follow-up deadline in YYYY-MM-DD format if visible.",
+        },
+        initial_event_time: {
+          type: Type.STRING,
+          description:
+            "Appointment or surgery time (e.g., '08:30 AM') if visible.",
+        },
+        initial_location: {
+          type: Type.STRING,
+          description:
+            "Hospital, clinic, or venue location (e.g., 'SNEC, Level 3 Day Surgery Centre') if visible.",
+        },
+        initial_action_required: {
+          type: Type.STRING,
+          description:
+            "Key next step or preparation summary (e.g., 'Fast 8 hours before surgery' or 'Follow up with doctor within 2 weeks') if visible.",
         },
         letter_type: {
           type: Type.STRING,
@@ -153,6 +183,7 @@ const LIVE_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
             "bill",
             "rebate",
             "appointment",
+            "health_result",
             "government_notice",
             "suspicious",
           ],
@@ -418,12 +449,22 @@ export function LiveCompanion({
           oldAmount: liveDraft?.initialAmountSgd ?? null,
           newAmount: v.amountSgd,
           note: v.discrepancyNote,
+          eventTime: v.eventTime ?? null,
+          location: v.location ?? null,
+          healthStatus: v.healthStatus ?? null,
         });
       } else {
         setBanner({
           kind: "verified",
           payee: v.payee,
+          letterType: v.letterType,
           amountSgd: v.amountSgd,
+          dueDate: v.dueDate,
+          eventTime: v.eventTime ?? null,
+          location: v.location ?? null,
+          preparationInstructions: v.preparationInstructions ?? null,
+          healthStatus: v.healthStatus ?? null,
+          actionRequired: v.actionRequired ?? null,
           officialUrl: v.checks.officialContactOrUrl,
         });
       }
@@ -497,6 +538,21 @@ export function LiveCompanion({
                 rawArgs.initial_due_date.trim()
                   ? rawArgs.initial_due_date.trim()
                   : null,
+              initialEventTime:
+                typeof rawArgs.initial_event_time === "string" &&
+                rawArgs.initial_event_time.trim()
+                  ? rawArgs.initial_event_time.trim()
+                  : null,
+              initialLocation:
+                typeof rawArgs.initial_location === "string" &&
+                rawArgs.initial_location.trim()
+                  ? rawArgs.initial_location.trim()
+                  : null,
+              initialActionRequired:
+                typeof rawArgs.initial_action_required === "string" &&
+                rawArgs.initial_action_required.trim()
+                  ? rawArgs.initial_action_required.trim()
+                  : null,
               letterType: parsedType.success ? parsedType.data : "bill",
             };
 
@@ -565,9 +621,24 @@ export function LiveCompanion({
                             nextDueLetter: data.summary.nextDueLetter
                               ? {
                                   payee: data.summary.nextDueLetter.payee,
+                                  letterType:
+                                    data.summary.nextDueLetter.letterType,
                                   amountSgd:
                                     data.summary.nextDueLetter.amountSgd,
                                   dueDate: data.summary.nextDueLetter.dueDate,
+                                  eventTime:
+                                    data.summary.nextDueLetter.eventTime ?? null,
+                                  location:
+                                    data.summary.nextDueLetter.location ?? null,
+                                  preparationInstructions:
+                                    data.summary.nextDueLetter
+                                      .preparationInstructions ?? null,
+                                  healthStatus:
+                                    data.summary.nextDueLetter.healthStatus ??
+                                    null,
+                                  actionRequired:
+                                    data.summary.nextDueLetter.actionRequired ??
+                                    null,
                                 }
                               : null,
                           },
@@ -943,10 +1014,22 @@ export function LiveCompanion({
         // If Live session is active, inject verified result so Gemini speaks it aloud right away
         if (sessionRef.current) {
           const v = data.verification;
+          const medicalDetails = [
+            v.eventTime ? `time: ${v.eventTime}` : null,
+            v.location ? `location: ${v.location}` : null,
+            v.preparationInstructions
+              ? `preparation: ${v.preparationInstructions}`
+              : null,
+            v.healthStatus ? `health status: ${v.healthStatus}` : null,
+            v.actionRequired ? `action required: ${v.actionRequired}` : null,
+          ]
+            .filter(Boolean)
+            .join("; ");
+
           const injectText =
             data.verificationStatus === "low_confidence"
               ? `The senior just scanned a blurry letter (${v.payee}). Blurry fields: ${v.checks.blurryFields.join(", ") || "amount/date"}. Gently ask them in their language to hold that section closer and steadier so we can read it clearly.`
-              : `The senior just submitted a verified letter: ${v.payee} (${v.letterType}), amount ${formatSgd(v.amountSgd)}, due ${v.dueDate ?? "no due date"}, status: ${data.verificationStatus}.${v.discrepancyNote ? ` Note: ${v.discrepancyNote}.` : ""} Updated household net payable is $${data.summary.netPayableSgd.toFixed(2)} (total bills $${data.summary.totalBillsSgd.toFixed(2)}, rebates $${data.summary.totalRebatesSgd.toFixed(2)}). Please explain this letter warmly in their chosen language and mention the updated net payable if relevant.`;
+              : `The senior just submitted a verified letter: ${v.payee} (${v.letterType}), amount ${formatSgd(v.amountSgd)}, date ${v.dueDate ?? "none"}${medicalDetails ? `, ${medicalDetails}` : ""}, status: ${data.verificationStatus}.${v.discrepancyNote ? ` Note: ${v.discrepancyNote}.` : ""} Updated household net payable is $${data.summary.netPayableSgd.toFixed(2)} (total bills $${data.summary.totalBillsSgd.toFixed(2)}, rebates $${data.summary.totalRebatesSgd.toFixed(2)}). Please explain this letter warmly in their chosen language${v.letterType === "appointment" ? " including the date, time, location, and any preparation instructions" : v.letterType === "health_result" ? " including the plain-language findings and doctor follow-up step" : " and mention the updated net payable if relevant"}.`;
 
           try {
             sessionRef.current.sendClientContent({
@@ -1189,17 +1272,45 @@ export function LiveCompanion({
                 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
                 aria-hidden="true"
               />
-              <div>
-                <span>
-                  Verified (2/2) · {banner.payee}
-                  {banner.amountSgd !== null
-                    ? ` — ${formatSgd(banner.amountSgd)}`
-                    : ""}
-                </span>
-                {banner.officialUrl && (
-                  <span className="ml-2 text-sm font-medium text-emerald-800">
-                    ({banner.officialUrl})
+              <div className="space-y-0.5">
+                <div>
+                  <span>
+                    Verified (2/2) · {banner.payee}
+                    {banner.amountSgd !== null
+                      ? ` — ${formatSgd(banner.amountSgd)}`
+                      : banner.letterType === "appointment" && banner.dueDate
+                        ? ` — ${banner.dueDate}${banner.eventTime ? ` at ${banner.eventTime}` : ""}`
+                        : banner.letterType === "health_result" &&
+                            banner.healthStatus
+                          ? ` — ${
+                              banner.healthStatus === "urgent"
+                                ? "Urgent — See Doctor"
+                                : banner.healthStatus === "follow_up_needed"
+                                  ? "Follow-up Needed"
+                                  : "Normal"
+                            }`
+                          : ""}
                   </span>
+                  {banner.officialUrl && (
+                    <span className="ml-2 text-sm font-medium text-emerald-800">
+                      ({banner.officialUrl})
+                    </span>
+                  )}
+                </div>
+                {banner.location && (
+                  <p className="text-sm font-normal text-emerald-900">
+                    Location: {banner.location}
+                  </p>
+                )}
+                {banner.preparationInstructions && (
+                  <p className="text-sm font-normal text-emerald-900">
+                    Prep: {banner.preparationInstructions}
+                  </p>
+                )}
+                {!banner.preparationInstructions && banner.actionRequired && (
+                  <p className="text-sm font-normal text-emerald-900">
+                    Next step: {banner.actionRequired}
+                  </p>
                 )}
               </div>
             </>
@@ -1458,9 +1569,11 @@ export function LiveCompanion({
                               ? "Blurry re-frame test"
                               : sample.amountSgd !== null
                                 ? `${formatSgd(sample.amountSgd)}${sample.dueDate ? ` · Due ${sample.dueDate}` : ""}`
-                                : sample.dueDate
-                                  ? `Date: ${sample.dueDate}`
-                                  : sample.letterType}
+                                : sample.letterType === "health_result"
+                                  ? `Health Report${sample.healthStatus === "follow_up_needed" ? " · Follow-up needed" : sample.healthStatus === "urgent" ? " · Urgent" : ""}`
+                                  : sample.dueDate
+                                    ? `${sample.dueDate}${sample.eventTime ? ` · ${sample.eventTime}` : ""}`
+                                    : sample.letterType}
                         </p>
                       </div>
                       {busy ? (

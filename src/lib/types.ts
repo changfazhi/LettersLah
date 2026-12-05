@@ -90,10 +90,18 @@ export const LetterTypeSchema = z.enum([
   "bill",
   "rebate",
   "appointment",
+  "health_result",
   "government_notice",
   "suspicious",
 ]);
 export type LetterType = z.infer<typeof LetterTypeSchema>;
+
+export const HealthStatusSchema = z.enum([
+  "normal",
+  "follow_up_needed",
+  "urgent",
+]);
+export type HealthStatus = z.infer<typeof HealthStatusSchema>;
 
 export const ConfidenceLevelSchema = z.enum(["high", "medium", "low"]);
 export type ConfidenceLevel = z.infer<typeof ConfidenceLevelSchema>;
@@ -102,6 +110,9 @@ export const LiveDraftSchema = z.object({
   initialPayee: z.string().min(1),
   initialAmountSgd: z.number().nullable().optional(),
   initialDueDate: z.string().nullable().optional(),
+  initialEventTime: z.string().nullable().optional(),
+  initialLocation: z.string().nullable().optional(),
+  initialActionRequired: z.string().nullable().optional(),
   letterType: LetterTypeSchema,
 });
 export type LiveDraft = z.infer<typeof LiveDraftSchema>;
@@ -121,6 +132,11 @@ export const VerificationResultSchema = z.object({
   amountSgd: z.number().nullable(),
   dueDate: z.string().nullable(),
   accountRefLast4: z.string().nullable(),
+  eventTime: z.string().nullable().optional().default(null),
+  location: z.string().nullable().optional().default(null),
+  preparationInstructions: z.string().nullable().optional().default(null),
+  healthStatus: HealthStatusSchema.nullable().optional().default(null),
+  actionRequired: z.string().nullable().optional().default(null),
   summaryInUserLanguage: z.string().min(1),
   checks: VerificationChecksSchema,
   confidence: ConfidenceLevelSchema,
@@ -144,6 +160,11 @@ export const LetterRecordSchema = z.object({
   amountSgd: z.number().nullable(),
   dueDate: z.string().nullable(),
   accountRefLast4: z.string().nullable(),
+  eventTime: z.string().nullable().optional().default(null),
+  location: z.string().nullable().optional().default(null),
+  preparationInstructions: z.string().nullable().optional().default(null),
+  healthStatus: HealthStatusSchema.nullable().optional().default(null),
+  actionRequired: z.string().nullable().optional().default(null),
   summaryInUserLanguage: z.string().min(1),
   language: LanguageCodeSchema,
   liveDraft: LiveDraftSchema.nullable(),

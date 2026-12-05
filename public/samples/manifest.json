@@ -70,5 +70,44 @@
     "accountRefLast4": null,
     "expectedConfidence": "high",
     "isSuspicious": true
+  },
+  {
+    "filename": "surgery-appt.png",
+    "title": "SNEC Right Eye Cataract Day Surgery",
+    "description": "Singapore National Eye Centre (SNEC) surgery confirmation for Right Eye Cataract Day Surgery on 16 Dec 2026 at 08:30 AM, Level 3 Day Surgery Centre, 11 Third Hospital Ave, with 8-hour fasting and blood-thinner instructions.",
+    "payee": "Singapore National Eye Centre (SNEC)",
+    "letterType": "appointment",
+    "amountSgd": null,
+    "dueDate": "2026-12-16",
+    "eventTime": "08:30 AM",
+    "location": "Singapore National Eye Centre (SNEC), Level 3 Day Surgery Centre",
+    "accountRefLast4": null,
+    "expectedConfidence": "high",
+    "isSuspicious": false
+  },
+  {
+    "filename": "hospital-bill.png",
+    "title": "Singapore General Hospital (SGH) Day Surgery Bill",
+    "description": "SGH Tax Invoice ending 7712 for Day Surgery on 14 Nov 2026: Total Charges $1,280.00, Medisave & Government Subsidy -$1,035.00, Net Amount Payable $245.00 due 22 Dec 2026.",
+    "payee": "Singapore General Hospital (SGH)",
+    "letterType": "bill",
+    "amountSgd": 245,
+    "dueDate": "2026-12-22",
+    "accountRefLast4": "7712",
+    "expectedConfidence": "high",
+    "isSuspicious": false
+  },
+  {
+    "filename": "health-checkup.png",
+    "title": "Healthier SG / SingHealth Health Screening Report",
+    "description": "Healthier SG / SingHealth Polyclinics Health Screening Report (02 Dec 2026): Blood Pressure 138/86 mmHg (Borderline), Fasting Blood Glucose 7.4 mmol/L (Elevated), LDL Cholesterol 3.9 mmol/L (High). Follow-up needed with family doctor within 2 weeks (by 16 Dec 2026).",
+    "payee": "Healthier SG / SingHealth Polyclinics",
+    "letterType": "health_result",
+    "amountSgd": null,
+    "dueDate": "2026-12-16",
+    "healthStatus": "follow_up_needed",
+    "accountRefLast4": null,
+    "expectedConfidence": "high",
+    "isSuspicious": false
   }
 ]

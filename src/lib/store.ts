@@ -59,6 +59,8 @@ function isBillRecord(record: LetterRecord): boolean {
     record.letterType === "bill" ||
     (record.letterType !== "suspicious" &&
       record.letterType !== "rebate" &&
+      record.letterType !== "appointment" &&
+      record.letterType !== "health_result" &&
       record.amountSgd !== null &&
       record.amountSgd > 0)
   );
@@ -140,7 +142,13 @@ function buildHouseholdSummary(
   let totalRebates = 0;
 
   for (const letter of letters) {
-    if (letter.paid || letter.letterType === "suspicious" || letter.amountSgd === null) {
+    if (
+      letter.paid ||
+      letter.letterType === "suspicious" ||
+      letter.letterType === "appointment" ||
+      letter.letterType === "health_result" ||
+      letter.amountSgd === null
+    ) {
       continue;
     }
     if (isRebateRecord(letter)) {

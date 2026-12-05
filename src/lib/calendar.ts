@@ -1,4 +1,4 @@
-import type { LetterRecord } from "./types";
+import type { HealthStatus, LetterRecord } from "./types";
 
 function formatSgd(amount: number | null): string {
   if (amount === null || Number.isNaN(amount)) return "No amount";
@@ -17,11 +17,47 @@ function parseIsoDate(dateStr: string | null): Date | null {
   return new Date(Date.UTC(year, month - 1, day));
 }
 
+function parseEventTime(
+  timeStr: string | null | undefined
+): { hours: number; minutes: number } | null {
+  if (!timeStr) return null;
+  const trimmed = timeStr.trim();
+  const match12 = /^(\d{1,2}):(\d{2})\s*(am|pm)$/i.exec(trimmed);
+  if (match12) {
+    let hours = Number(match12[1]);
+    const minutes = Number(match12[2]);
+    const meridiem = match12[3].toLowerCase();
+    if (hours < 1 || hours > 12 || minutes > 59) return null;
+    if (meridiem === "pm" && hours !== 12) hours += 12;
+    if (meridiem === "am" && hours === 12) hours = 0;
+    return { hours, minutes };
+  }
+  const match24 = /^(\d{1,2}):(\d{2})$/.exec(trimmed);
+  if (match24) {
+    const hours = Number(match24[1]);
+    const minutes = Number(match24[2]);
+    if (hours > 23 || minutes > 59) return null;
+    return { hours, minutes };
+  }
+  return null;
+}
+
 function formatUtcDateYmd(date: Date): string {
   const y = date.getUTCFullYear();
   const m = String(date.getUTCMonth() + 1).padStart(2, "0");
   const d = String(date.getUTCDate()).padStart(2, "0");
   return `${y}${m}${d}`;
+}
+
+function formatLocalDateTime(
+  date: Date,
+  hours: number,
+  minutes: number
+): string {
+  const ymd = formatUtcDateYmd(date);
+  const hh = String(hours).padStart(2, "0");
+  const mm = String(minutes).padStart(2, "0");
+  return `${ymd}T${hh}${mm}00`;
 }
 
 function addDaysUtc(date: Date, days: number): Date {
@@ -37,6 +73,32 @@ function getTomorrowUtc(): Date {
   );
 }
 
+function formatHealthStatusLabel(status: HealthStatus): string {
+  switch (status) {
+    case "normal":
+      return "Normal";
+    case "follow_up_needed":
+      return "Follow-up Needed";
+    case "urgent":
+      return "Urgent — See Doctor";
+  }
+}
+
+function getRecordMeta(record: LetterRecord) {
+  return {
+    eventTime: record.eventTime ?? record.verification.eventTime ?? null,
+    location: record.location ?? record.verification.location ?? null,
+    preparationInstructions:
+      record.preparationInstructions ??
+      record.verification.preparationInstructions ??
+      null,
+    healthStatus:
+      record.healthStatus ?? record.verification.healthStatus ?? null,
+    actionRequired:
+      record.actionRequired ?? record.verification.actionRequired ?? null,
+  };
+}
+
 /**
  * Returns all non-suspicious letters eligible for calendar reminder export.
  * Letters without an explicit due date are still included as a next-day review reminder.
@@ -48,8 +110,19 @@ export function getExportableCalendarRecords(
 }
 
 function buildEventTitle(record: LetterRecord): string {
+  const meta = getRecordMeta(record);
   if (record.letterType === "appointment") {
     return `Appointment: ${record.payee}`;
+  }
+  if (record.letterType === "health_result") {
+    if (
+      meta.healthStatus === "urgent" ||
+      meta.healthStatus === "follow_up_needed" ||
+      meta.actionRequired
+    ) {
+      return `Health Follow-up: ${record.payee}`;
+    }
+    return `Health Report: ${record.payee}`;
   }
   if (record.letterType === "rebate") {
     const amt =
@@ -65,29 +138,60 @@ function buildEventTitle(record: LetterRecord): string {
   return `Pay ${record.payee}`;
 }
 
+function buildEventLocation(record: LetterRecord): string {
+  const meta = getRecordMeta(record);
+  return (
+    meta.location ||
+    record.verification.checks.officialContactOrUrl ||
+    "Singapore"
+  );
+}
+
 function buildEventDetails(
   record: LetterRecord,
   isDefaultReviewDate: boolean
 ): string {
+  const meta = getRecordMeta(record);
   const lines: string[] = [
-    `Payee: ${record.payee}`,
-    `Type: ${record.letterType.replace("_", " ")}`,
+    `Sender / Facility: ${record.payee}`,
+    `Category: ${record.letterType.replace("_", " ")}`,
   ];
 
   if (record.amountSgd !== null) {
     lines.push(`Verified Amount: ${formatSgd(record.amountSgd)} SGD`);
   }
   if (record.dueDate) {
-    lines.push(`Due Date: ${record.dueDate}`);
+    const dateLabel =
+      record.letterType === "appointment"
+        ? "Appointment / Surgery Date"
+        : record.letterType === "health_result"
+          ? "Follow-up Target Date"
+          : "Due Date";
+    lines.push(`${dateLabel}: ${record.dueDate}`);
   } else if (isDefaultReviewDate) {
-    lines.push("Reminder Type: Next-day review reminder (no due date printed)");
+    lines.push("Reminder Type: Next-day review reminder (no date printed)");
+  }
+  if (meta.eventTime) {
+    lines.push(`Time: ${meta.eventTime}`);
+  }
+  if (meta.location) {
+    lines.push(`Location: ${meta.location}`);
+  }
+  if (meta.healthStatus) {
+    lines.push(`Health Status: ${formatHealthStatusLabel(meta.healthStatus)}`);
+  }
+  if (meta.preparationInstructions) {
+    lines.push(`Preparation Checklist: ${meta.preparationInstructions}`);
+  }
+  if (meta.actionRequired) {
+    lines.push(`Action Required: ${meta.actionRequired}`);
   }
   if (record.accountRefLast4) {
-    lines.push(`Account Ref: ****${record.accountRefLast4}`);
+    lines.push(`Account / Invoice Ref: ****${record.accountRefLast4}`);
   }
   if (record.verification.checks.officialContactOrUrl) {
     lines.push(
-      `Official Payee Link/Contact: ${record.verification.checks.officialContactOrUrl}`
+      `Official Contact / URL: ${record.verification.checks.officialContactOrUrl}`
     );
   }
 
@@ -108,20 +212,42 @@ function buildEventDetails(
 
 /**
  * Builds a Google Calendar event creation URL for a verified LetterRecord.
+ * Timed events (with Singapore timezone) are generated when eventTime is present.
  */
 export function buildGoogleCalendarUrl(record: LetterRecord): string {
+  const meta = getRecordMeta(record);
   const parsedDue = parseIsoDate(record.dueDate);
   const startDate = parsedDue ?? getTomorrowUtc();
-  const endDate = addDaysUtc(startDate, 1);
+  const parsedTime =
+    record.letterType === "appointment" ? parseEventTime(meta.eventTime) : null;
+
+  let datesParam: string;
+  if (parsedTime) {
+    const startDt = formatLocalDateTime(
+      startDate,
+      parsedTime.hours,
+      parsedTime.minutes
+    );
+    const endHour = (parsedTime.hours + 1) % 24;
+    const endDate = parsedTime.hours === 23 ? addDaysUtc(startDate, 1) : startDate;
+    const endDt = formatLocalDateTime(endDate, endHour, parsedTime.minutes);
+    datesParam = `${startDt}/${endDt}`;
+  } else {
+    const endDate = addDaysUtc(startDate, 1);
+    datesParam = `${formatUtcDateYmd(startDate)}/${formatUtcDateYmd(endDate)}`;
+  }
 
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: buildEventTitle(record),
-    dates: `${formatUtcDateYmd(startDate)}/${formatUtcDateYmd(endDate)}`,
+    dates: datesParam,
     details: buildEventDetails(record, parsedDue === null),
-    location:
-      record.verification.checks.officialContactOrUrl || "Singapore",
+    location: buildEventLocation(record),
   });
+
+  if (parsedTime) {
+    params.set("ctz", "Asia/Singapore");
+  }
 
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
@@ -146,7 +272,10 @@ function formatUtcTimestamp(date: Date): string {
 
 /**
  * Generates an RFC 5545 .ics calendar payload for all non-suspicious letters.
- * Letters without a printed due date default to a next-day review reminder.
+ * - Appointments/surgeries with eventTime include exact Singapore time, location,
+ *   preparation instructions, and BOTH 2-day and 1-day advance reminders.
+ * - Health results include findings and follow-up actions.
+ * - Letters without a printed due date default to a next-day review reminder.
  */
 export function generateIcsContent(
   records: LetterRecord[],
@@ -157,32 +286,69 @@ export function generateIcsContent(
   const validRecords = getExportableCalendarRecords(records);
 
   const events = validRecords.map((record) => {
+    const meta = getRecordMeta(record);
     const parsedDue = parseIsoDate(record.dueDate);
     const startDate = parsedDue ?? getTomorrowUtc();
-    const endDate = addDaysUtc(startDate, 1);
+    const parsedTime =
+      record.letterType === "appointment"
+        ? parseEventTime(meta.eventTime)
+        : null;
+
     const title = escapeIcsText(buildEventTitle(record));
     const description = escapeIcsText(
       buildEventDetails(record, parsedDue === null)
     );
-    const location = escapeIcsText(
-      record.verification.checks.officialContactOrUrl || "Singapore"
-    );
+    const location = escapeIcsText(buildEventLocation(record));
     const uid = `${record.id}@letterlah.sg`;
+
+    const dateLines = parsedTime
+      ? [
+          `DTSTART;TZID=Asia/Singapore:${formatLocalDateTime(
+            startDate,
+            parsedTime.hours,
+            parsedTime.minutes
+          )}`,
+          `DTEND;TZID=Asia/Singapore:${formatLocalDateTime(
+            parsedTime.hours === 23 ? addDaysUtc(startDate, 1) : startDate,
+            (parsedTime.hours + 1) % 24,
+            parsedTime.minutes
+          )}`,
+        ]
+      : [
+          `DTSTART;VALUE=DATE:${formatUtcDateYmd(startDate)}`,
+          `DTEND;VALUE=DATE:${formatUtcDateYmd(addDaysUtc(startDate, 1))}`,
+        ];
+
+    const alarms: string[] = [
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "TRIGGER:-P2D",
+      `DESCRIPTION:2-day reminder: ${title}`,
+      "END:VALARM",
+    ];
+
+    if (record.letterType === "appointment") {
+      const prepHint = meta.preparationInstructions
+        ? ` — Prep: ${escapeIcsText(meta.preparationInstructions)}`
+        : "";
+      alarms.push(
+        "BEGIN:VALARM",
+        "ACTION:DISPLAY",
+        "TRIGGER:-P1D",
+        `DESCRIPTION:Tomorrow: ${title}${prepHint}`,
+        "END:VALARM"
+      );
+    }
 
     return [
       "BEGIN:VEVENT",
       `UID:${uid}`,
       `DTSTAMP:${nowStamp}`,
-      `DTSTART;VALUE=DATE:${formatUtcDateYmd(startDate)}`,
-      `DTEND;VALUE=DATE:${formatUtcDateYmd(endDate)}`,
+      ...dateLines,
       `SUMMARY:${title}`,
       `DESCRIPTION:${description}`,
       `LOCATION:${location}`,
-      "BEGIN:VALARM",
-      "ACTION:DISPLAY",
-      "TRIGGER:-P2D",
-      `DESCRIPTION:Reminder: ${title}`,
-      "END:VALARM",
+      ...alarms,
       "END:VEVENT",
     ].join("\r\n");
   });
@@ -194,6 +360,7 @@ export function generateIcsContent(
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${escapeIcsText(`LetterLah Reminders (${safeHousehold})`)}`,
+    "X-WR-TIMEZONE:Asia/Singapore",
     ...events,
     "END:VCALENDAR",
     "",

@@ -1,20 +1,30 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
+  Activity,
   AlertTriangle,
   CalendarPlus,
   Check,
   CheckCircle2,
+  ClipboardCheck,
+  Clock,
   Copy,
   Download,
   ExternalLink,
+  HeartPulse,
+  MapPin,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   Users,
 } from "lucide-react";
-import type { HouseholdSummary, LetterRecord, LetterType } from "@/lib/types";
+import type {
+  HealthStatus,
+  HouseholdSummary,
+  LetterRecord,
+  LetterType,
+} from "@/lib/types";
 import {
   buildGoogleCalendarUrl,
   downloadIcsFile,
@@ -25,6 +35,14 @@ export interface FamilyViewProps {
   householdId: string;
   initialSummary: HouseholdSummary | null;
   onLedgerUpdated?: (summary: HouseholdSummary) => void;
+}
+
+type CategoryFilter = "all" | "money" | "health" | "notices";
+
+function getCategoryForType(type: LetterType): Exclude<CategoryFilter, "all"> {
+  if (type === "bill" || type === "rebate") return "money";
+  if (type === "appointment" || type === "health_result") return "health";
+  return "notices";
 }
 
 function formatSgd(amount: number | null): string {
@@ -55,11 +73,54 @@ function formatTypeLabel(type: LetterType): string {
     case "rebate":
       return "Rebate";
     case "appointment":
-      return "Appointment";
+      return "Appointment / Surgery";
+    case "health_result":
+      return "Health Checkup";
     case "government_notice":
       return "Gov Notice";
     case "suspicious":
       return "Suspicious";
+  }
+}
+
+function getTypePillClass(type: LetterType, isSuspicious: boolean): string {
+  if (isSuspicious || type === "suspicious") {
+    return "border-red-300 bg-red-100 text-red-900";
+  }
+  switch (type) {
+    case "rebate":
+      return "border-emerald-300 bg-emerald-50 text-emerald-800";
+    case "appointment":
+      return "border-sky-300 bg-sky-50 text-sky-900";
+    case "health_result":
+      return "border-teal-300 bg-teal-50 text-teal-900";
+    case "government_notice":
+      return "border-indigo-300 bg-indigo-50 text-indigo-900";
+    default:
+      return "border-slate-300 bg-slate-100 text-slate-800";
+  }
+}
+
+function getHealthStatusBadge(status: HealthStatus): {
+  label: string;
+  className: string;
+} {
+  switch (status) {
+    case "normal":
+      return {
+        label: "Normal",
+        className: "border-emerald-300 bg-emerald-50 text-emerald-900",
+      };
+    case "follow_up_needed":
+      return {
+        label: "Follow-up Needed",
+        className: "border-amber-400 bg-amber-50 text-amber-950",
+      };
+    case "urgent":
+      return {
+        label: "Urgent — See Doctor",
+        className: "border-red-400 bg-red-100 text-red-950",
+      };
   }
 }
 
@@ -84,6 +145,7 @@ export function FamilyView({
   const [summary, setSummary] = useState<HouseholdSummary | null>(
     initialSummary
   );
+  const [activeFilter, setActiveFilter] = useState<CategoryFilter>("all");
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [pollError, setPollError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -167,7 +229,6 @@ export function FamilyView({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Fallback for non-secure contexts
       const input = document.createElement("input");
       input.value = shareUrl;
       document.body.appendChild(input);
@@ -179,9 +240,38 @@ export function FamilyView({
     }
   };
 
-  const letters: LetterRecord[] = summary?.letters ?? [];
+  const letters: LetterRecord[] = useMemo(
+    () => summary?.letters ?? [],
+    [summary]
+  );
   const exportableRecords = getExportableCalendarRecords(letters);
   const exportableCount = exportableRecords.length;
+
+  const categoryCounts = useMemo(() => {
+    const counts = { all: letters.length, money: 0, health: 0, notices: 0 };
+    for (const item of letters) {
+      counts[getCategoryForType(item.letterType)] += 1;
+    }
+    return counts;
+  }, [letters]);
+
+  const filteredLetters = useMemo(() => {
+    if (activeFilter === "all") return letters;
+    return letters.filter(
+      (item) => getCategoryForType(item.letterType) === activeFilter
+    );
+  }, [letters, activeFilter]);
+
+  const filterPills: { id: CategoryFilter; label: string; count: number }[] = [
+    { id: "all", label: "All", count: categoryCounts.all },
+    { id: "money", label: "Money & Bills", count: categoryCounts.money },
+    {
+      id: "health",
+      label: "Health & Appointments",
+      count: categoryCounts.health,
+    },
+    { id: "notices", label: "Notices & Alerts", count: categoryCounts.notices },
+  ];
 
   const handleDownloadIcs = () => {
     const exportedCount = downloadIcsFile(exportableRecords, householdId);
@@ -230,12 +320,13 @@ export function FamilyView({
               </span>
             </div>
             <h2 className="mt-3 text-2xl font-extrabold text-slate-950">
-              Live Mail &amp; Bill Dashboard for Adult Children
+              Live Mail, Bills &amp; Health Dashboard for Adult Children
             </h2>
             <p className="mt-1.5 text-base leading-relaxed text-slate-700">
               Every letter your parent holds up in Senior Mode is verified and
-              synced here live — check what&apos;s owed vs. rebates, spot scams,
-              and add due dates to your calendar in one click.
+              synced here live — track bills vs. rebates, surgery prep
+              checklists, health checkup follow-ups, and calendar reminders in
+              one click.
             </p>
           </div>
 
@@ -367,7 +458,7 @@ export function FamilyView({
         </div>
         <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-amber-900">
-            Next Deadline
+            Next Upcoming
           </p>
           <p className="mt-1 text-xl font-bold text-slate-900">
             {summary?.nextDueLetter?.dueDate
@@ -382,12 +473,48 @@ export function FamilyView({
         </div>
       </div>
 
-      {/* Full Verification Audit Table */}
+      {/* Full Verification Audit Table with Grouped Category Filter Pills */}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+        <div className="border-b border-slate-200 px-5 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="text-lg font-bold text-slate-900">
-            Full Letter Verification &amp; Audit Ledger ({letters.length})
+            Full Letter Verification &amp; Audit Ledger ({filteredLetters.length}
+            )
           </h3>
+
+          <div
+            role="tablist"
+            aria-label="Filter family audit table by category"
+            className="flex flex-wrap gap-2"
+          >
+            {filterPills.map((pill) => {
+              const isSelected = activeFilter === pill.id;
+              return (
+                <button
+                  key={pill.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveFilter(pill.id)}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
+                    isSelected
+                      ? "border-teal-700 bg-teal-700 text-white"
+                      : "border-slate-200 bg-slate-50 text-slate-800 hover:border-teal-300 hover:bg-teal-50/50"
+                  }`}
+                >
+                  <span>{pill.label}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[11px] font-extrabold ${
+                      isSelected
+                        ? "bg-teal-900/40 text-white"
+                        : "bg-white text-slate-700"
+                    }`}
+                  >
+                    {pill.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {letters.length === 0 ? (
@@ -400,28 +527,34 @@ export function FamilyView({
               letter — it will appear here within 3 seconds.
             </p>
           </div>
+        ) : filteredLetters.length === 0 ? (
+          <div className="px-6 py-10 text-center">
+            <p className="text-base font-semibold text-slate-700">
+              No letters in this category yet.
+            </p>
+          </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[900px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wide text-slate-600">
                   <th scope="col" className="px-4 py-3.5">
-                    Payee
+                    Payee &amp; Key Details
                   </th>
                   <th scope="col" className="px-4 py-3.5">
                     Type
                   </th>
                   <th scope="col" className="px-4 py-3.5">
-                    Live Draft vs Verified
+                    Amount / Health Status
                   </th>
                   <th scope="col" className="px-4 py-3.5">
-                    Arithmetic Check
+                    Arithmetic
                   </th>
                   <th scope="col" className="px-4 py-3.5">
-                    Official Payee Grounding
+                    Official Source Grounding
                   </th>
                   <th scope="col" className="px-4 py-3.5">
-                    Due Date
+                    Date &amp; Time
                   </th>
                   <th scope="col" className="px-4 py-3.5 text-right">
                     Reminder
@@ -429,7 +562,7 @@ export function FamilyView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {letters.map((record) => {
+                {filteredLetters.map((record) => {
                   const isSuspicious =
                     record.letterType === "suspicious" ||
                     !record.verification.checks.officialPayeeVerified;
@@ -442,6 +575,23 @@ export function FamilyView({
                       )
                     : null;
 
+                  const eventTime =
+                    record.eventTime ?? record.verification.eventTime ?? null;
+                  const location =
+                    record.location ?? record.verification.location ?? null;
+                  const preparationInstructions =
+                    record.preparationInstructions ??
+                    record.verification.preparationInstructions ??
+                    null;
+                  const healthStatus =
+                    record.healthStatus ??
+                    record.verification.healthStatus ??
+                    null;
+                  const actionRequired =
+                    record.actionRequired ??
+                    record.verification.actionRequired ??
+                    null;
+
                   return (
                     <tr
                       key={record.id}
@@ -453,73 +603,135 @@ export function FamilyView({
                             : "hover:bg-slate-50/70"
                       }
                     >
-                      {/* Payee & Summary */}
-                      <td className="px-4 py-4 align-top max-w-[240px]">
+                      {/* Payee, Summary, Location, Prep, Action */}
+                      <td className="px-4 py-4 align-top max-w-[290px]">
                         <div className="font-bold text-slate-950">
                           {record.payee}
                         </div>
                         {record.accountRefLast4 && (
                           <div className="text-xs text-slate-500">
-                            Acct ••••{record.accountRefLast4}
+                            Ref ••••{record.accountRefLast4}
                           </div>
                         )}
                         <p className="mt-1 text-xs text-slate-600 line-clamp-2">
                           {record.summaryInUserLanguage}
                         </p>
+
+                        {location && (
+                          <div className="mt-1.5 flex items-start gap-1 text-xs font-medium text-sky-900">
+                            <MapPin
+                              className="h-3.5 w-3.5 shrink-0 mt-0.5 text-sky-700"
+                              aria-hidden="true"
+                            />
+                            <span>{location}</span>
+                          </div>
+                        )}
+
+                        {preparationInstructions && (
+                          <div className="mt-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-950">
+                            <span className="inline-flex items-center gap-1 font-bold text-amber-900">
+                              <ClipboardCheck
+                                className="h-3.5 w-3.5 shrink-0"
+                                aria-hidden="true"
+                              />
+                              Prep:
+                            </span>{" "}
+                            <span>{preparationInstructions}</span>
+                          </div>
+                        )}
+
+                        {actionRequired && (
+                          <div className="mt-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800">
+                            <span className="font-bold text-slate-900">
+                              Next step:{" "}
+                            </span>
+                            {actionRequired}
+                          </div>
+                        )}
                       </td>
 
                       {/* Type */}
                       <td className="px-4 py-4 align-top whitespace-nowrap">
                         <span
-                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getTypePillClass(
+                            record.letterType,
                             isSuspicious
-                              ? "border-red-300 bg-red-100 text-red-900"
-                              : record.letterType === "rebate"
-                                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                                : "border-slate-300 bg-slate-100 text-slate-800"
-                          }`}
+                          )}`}
                         >
                           {formatTypeLabel(record.letterType)}
                         </span>
                       </td>
 
-                      {/* Live Draft vs Verified Amount */}
+                      {/* Live Draft vs Verified Amount OR Health Status */}
                       <td className="px-4 py-4 align-top whitespace-nowrap">
-                        <div
-                          className={`text-base font-bold ${
-                            isSuspicious
-                              ? "text-red-700 line-through"
-                              : record.letterType === "rebate" ||
-                                  (record.amountSgd ?? 0) < 0
-                                ? "text-emerald-700"
-                                : "text-slate-950"
-                          }`}
-                        >
-                          {formatSgd(record.amountSgd)}
-                        </div>
-                        {isSelfCorrected ? (
-                          <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-950">
-                            <Sparkles className="h-3 w-3" aria-hidden="true" />
-                            <span>
-                              Draft:{" "}
-                              {formatSgd(
-                                record.liveDraft?.initialAmountSgd ?? null
-                              )}{" "}
-                              → {formatSgd(record.amountSgd)}
+                        {record.letterType === "health_result" ? (
+                          healthStatus ? (
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold ${
+                                getHealthStatusBadge(healthStatus).className
+                              }`}
+                            >
+                              <HeartPulse
+                                className="h-3.5 w-3.5 shrink-0"
+                                aria-hidden="true"
+                              />
+                              {getHealthStatusBadge(healthStatus).label}
                             </span>
-                          </div>
-                        ) : record.liveDraft ? (
-                          <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
-                            <CheckCircle2
-                              className="h-3.5 w-3.5"
-                              aria-hidden="true"
-                            />
-                            <span>2/2 Match</span>
-                          </div>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800">
+                              <Activity
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              Health Report
+                            </span>
+                          )
+                        ) : record.letterType === "appointment" ? (
+                          <span className="text-xs font-semibold text-sky-800">
+                            Scheduled Visit
+                          </span>
                         ) : (
-                          <div className="mt-1 text-xs text-slate-500">
-                            Direct Hydrogen check
-                          </div>
+                          <>
+                            <div
+                              className={`text-base font-bold ${
+                                isSuspicious
+                                  ? "text-red-700 line-through"
+                                  : record.letterType === "rebate" ||
+                                      (record.amountSgd ?? 0) < 0
+                                    ? "text-emerald-700"
+                                    : "text-slate-950"
+                              }`}
+                            >
+                              {formatSgd(record.amountSgd)}
+                            </div>
+                            {isSelfCorrected ? (
+                              <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-950">
+                                <Sparkles
+                                  className="h-3 w-3"
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  Draft:{" "}
+                                  {formatSgd(
+                                    record.liveDraft?.initialAmountSgd ?? null
+                                  )}{" "}
+                                  → {formatSgd(record.amountSgd)}
+                                </span>
+                              </div>
+                            ) : record.liveDraft ? (
+                              <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+                                <CheckCircle2
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                                <span>2/2 Match</span>
+                              </div>
+                            ) : (
+                              <div className="mt-1 text-xs text-slate-500">
+                                Direct Hydrogen check
+                              </div>
+                            )}
+                          </>
                         )}
                       </td>
 
@@ -559,7 +771,7 @@ export function FamilyView({
                                 className="h-4 w-4 text-emerald-700 shrink-0"
                                 aria-hidden="true"
                               />
-                              Verified SG Payee
+                              Verified SG Source
                             </span>
                             {record.verification.checks
                               .officialContactOrUrl && (
@@ -602,9 +814,15 @@ export function FamilyView({
                         )}
                       </td>
 
-                      {/* Due Date */}
+                      {/* Date & Time */}
                       <td className="px-4 py-4 align-top whitespace-nowrap font-medium text-slate-800">
-                        {formatDisplayDate(record.dueDate)}
+                        <div>{formatDisplayDate(record.dueDate)}</div>
+                        {eventTime && (
+                          <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-sky-50 border border-sky-200 px-2 py-0.5 text-xs font-bold text-sky-900">
+                            <Clock className="h-3 w-3" aria-hidden="true" />
+                            <span>{eventTime}</span>
+                          </div>
+                        )}
                       </td>
 
                       {/* 1-Click Add to Google Calendar */}
