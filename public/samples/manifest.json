@@ -1,0 +1,74 @@
+[
+  {
+    "filename": "sp-group-bill.png",
+    "title": "SP Group Utilities Bill",
+    "description": "Monthly electricity, water, and refuse removal utilities bill with $0.00 previous balance and $142.50 total payable due 18 Dec 2026.",
+    "payee": "SP Group",
+    "letterType": "bill",
+    "amountSgd": 142.5,
+    "dueDate": "2026-12-18",
+    "accountRefLast4": "4821",
+    "expectedConfidence": "high",
+    "isSuspicious": false
+  },
+  {
+    "filename": "usave-rebate.png",
+    "title": "GST Voucher — U-Save Rebate Letter",
+    "description": "Ministry of Finance notification of $110.00 U-Save utilities rebate credited to SP Group account ending 4821 in Dec 2026.",
+    "payee": "Ministry of Finance (GST Voucher U-Save)",
+    "letterType": "rebate",
+    "amountSgd": -110,
+    "dueDate": null,
+    "accountRefLast4": "4821",
+    "expectedConfidence": "high",
+    "isSuspicious": false
+  },
+  {
+    "filename": "hdb-scc-bill.png",
+    "title": "Tanjong Pagar Town Council S&CC Bill",
+    "description": "HDB Service & Conservancy Charges bill with $20.00 previous balance, $54.00 current charges, and $74.00 total payable due 28 Dec 2026.",
+    "payee": "Tanjong Pagar Town Council",
+    "letterType": "bill",
+    "amountSgd": 74,
+    "dueDate": "2026-12-28",
+    "accountRefLast4": "9034",
+    "expectedConfidence": "high",
+    "isSuspicious": false
+  },
+  {
+    "filename": "polyclinic-appt.png",
+    "title": "SingHealth Polyclinics (Outram) Appointment",
+    "description": "Follow-up blood pressure and diabetes review appointment reminder for 15 Dec 2026 at 09:30 AM, Room 12.",
+    "payee": "SingHealth Polyclinics (Outram)",
+    "letterType": "appointment",
+    "amountSgd": null,
+    "dueDate": "2026-12-15",
+    "accountRefLast4": null,
+    "expectedConfidence": "high",
+    "isSuspicious": false
+  },
+  {
+    "filename": "blurry-bill.png",
+    "title": "Blurry / Low-Contrast Utility Bill",
+    "description": "Intentionally blurred and low-contrast utilities bill where total payable cents and due date are obscured to test proactive re-framing.",
+    "payee": "SP Group",
+    "letterType": "bill",
+    "amountSgd": null,
+    "dueDate": null,
+    "accountRefLast4": "4821",
+    "expectedConfidence": "low",
+    "isSuspicious": false
+  },
+  {
+    "filename": "suspicious-notice.png",
+    "title": "Suspicious SingPost / LTA Penalty Notice",
+    "description": "Spoofed urgent overdue penalty notice demanding $88.00 within 24 hours via unofficial domain sg-pay-urgent-verify.xyz.",
+    "payee": "SingPost / LTA (Suspicious)",
+    "letterType": "suspicious",
+    "amountSgd": 88,
+    "dueDate": null,
+    "accountRefLast4": null,
+    "expectedConfidence": "high",
+    "isSuspicious": true
+  }
+]
