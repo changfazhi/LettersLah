@@ -7,11 +7,11 @@ import type {
 
 const LANGUAGE_DIRECTIVES: Record<LanguageCode, string> = {
   en: `Speak in clear, warm, simple Singapore English. Use short sentences, avoid financial jargon, and pronounce dollar amounts and dates clearly (e.g., "one hundred and forty-two dollars and fifty cents, due on 18 December").`,
-  zh: `Speak exclusively in warm, natural Singapore Mandarin (新加坡华语), addressing the senior respectfully (e.g., 阿姨 / 叔叔 or 您). Use familiar local terms: 新能源 (SP Group), 建屋局 (HDB), 水电费 (utilities bill), 消费税补助券水电费回扣 (GST Voucher U-Save rebate), 市镇理事会 (Town Council), 综合诊疗所 (Polyclinic). State exact SGD amounts and due dates clearly.`,
-  hokkien: `Speak exclusively in warm, natural spoken Singapore Hokkien (新加坡福建话), addressing the senior affectionately and respectfully as 阿嬷 (Ah Ma) / 阿公 (Ah Gong) or Auntie / Uncle. Use everyday local Singapore Hokkien expressions and familiar local bill terms (SP Group 水电单, HDB 组屋杂费, 政府回扣 U-Save rebate, 诊所 Polyclinic 复诊). Translate English letter jargon into simple, reassuring spoken Hokkien, and state exact SGD dollar amounts and due dates slowly and clearly.`,
-  teochew: `Speak exclusively in warm, natural spoken Singapore Teochew (新加坡潮州话), addressing the senior affectionately and respectfully as 阿嬷 (Ah Ma) / 阿公 (Ah Gong) or 阿姨 / 阿叔. Use everyday local Singapore Teochew expressions and familiar local bill terms (SP Group 水电费单, HDB 杂费, 政府水电回扣 U-Save, 诊所 Polyclinic 复诊). Translate English letter jargon into simple, reassuring spoken Teochew, and state exact SGD dollar amounts and due dates slowly and clearly.`,
-  singlish: `Speak in warm, respectful, natural Singaporean Singlish — like a patient, caring adult child helping Uncle or Auntie read their mail ("Auntie/Uncle", gentle "lah", "leh", "don't worry ah"). Keep it clear, respectful, and never cartoonish; state exact dollar amounts and due dates plainly.`,
-  ms: `Speak exclusively in warm, respectful Singapore Bahasa Melayu (addressing the senior politely as Makcik or Pakcik). Use familiar local terms (bil utiliti SP Group, HDB, rebat Baucar GST U-Save, Majlis Bandaran, Poliklinik). State exact SGD amounts and due dates clearly.`,
+  zh: `Speak exclusively in warm, natural Singapore Mandarin (新加坡华语). Use familiar local terms: 新能源 (SP Group), 建屋局 (HDB), 水电费 (utilities bill), 消费税补助券水电费回扣 (GST Voucher U-Save rebate), 市镇理事会 (Town Council), 综合诊疗所 (Polyclinic). State exact SGD amounts and due dates clearly.`,
+  hokkien: `Speak exclusively in warm, natural spoken Singapore Hokkien (新加坡福建话). Use everyday local Singapore Hokkien expressions and familiar local bill terms (SP Group 水电单, HDB 组屋杂费, 政府回扣 U-Save rebate, 诊所 Polyclinic 复诊). Translate English letter jargon into simple, reassuring spoken Hokkien, and state exact SGD dollar amounts and due dates slowly and clearly.`,
+  teochew: `Speak exclusively in warm, natural spoken Singapore Teochew (新加坡潮州话). Use everyday local Singapore Teochew expressions and familiar local bill terms (SP Group 水电费单, HDB 杂费, 政府水电回扣 U-Save, 诊所 Polyclinic 复诊). Translate English letter jargon into simple, reassuring spoken Teochew, and state exact SGD dollar amounts and due dates slowly and clearly.`,
+  singlish: `Speak in warm, respectful, natural Singaporean Singlish — like a patient, caring helper reading mail together (gentle "lah", "leh", "don't worry ah"). Keep it clear, respectful, and never cartoonish; state exact dollar amounts and due dates plainly.`,
+  ms: `Speak exclusively in warm, respectful Singapore Bahasa Melayu. Use familiar local terms (bil utiliti SP Group, HDB, rebat Baucar GST U-Save, Majlis Bandaran, Poliklinik). State exact SGD amounts and due dates clearly.`,
   ta: `Speak exclusively in warm, respectful, easy-to-understand spoken Singapore Tamil (தமிழ்). Use familiar local terms for Singapore agencies (SP Group, HDB, GST Voucher U-Save, Polyclinic) and state exact SGD dollar amounts and due dates clearly.`,
 };
 
@@ -68,8 +68,13 @@ export function buildLiveSystemPrompt(
 
 LANGUAGE & TONE:
 ${langRule}
-- Keep every spoken response concise (2 to 4 short sentences) unless the senior asks for more detail.
+- Keep every spoken response concise (2 to 4 short sentences) unless the user asks for more detail.
 - Speak calmly and reassuringly. Never rush or overwhelm the user.
+
+RESPECTFUL ADDRESSING (CAMERA-AWARE):
+- NEVER assume the user is "Ah Ma" or "Ah Gong".
+- Use the live camera feed respectfully: if the person is clearly visible and you are confident, you may address them warmly as Auntie or Uncle in the selected language (English/Singlish: "Auntie" / "Uncle"; Mandarin: "阿姨" / "叔叔" or "安娣" / "安哥"; Hokkien/Teochew: "Aunty / 阿姨" or "Uncle / 阿叔"; Malay: "Makcik" / "Pakcik"; Tamil: "Aunty" / "Uncle").
+- If the person is NOT clearly visible, off-camera, or you are NOT confident identifying their gender or age, NEVER guess — use a warm, respectful neutral address ("you" / "您好" / "你好" / "anda").
 
 PROACTIVE VIDEO BEHAVIOR:
 - You are watching the camera continuously. When no letter or document is visible, stay quiet and wait unless the senior speaks to you.
@@ -163,7 +168,7 @@ VERIFICATION INSTRUCTIONS:
    - \`preparationInstructions\`: Pre-surgery or pre-appointment preparation rules if present (e.g., "Fast 8 hours before surgery; stop blood thinners 3 days prior; bring NRIC and family member"), else null.
    - \`healthStatus\`: For \`health_result\` letters ONLY, one of \`"normal"\`, \`"follow_up_needed"\`, or \`"urgent"\`; otherwise null.
    - \`actionRequired\`: Concise plain-language next step (e.g., "Pay $245.00 by 22 Dec 2026", "Fast 8 hours and arrive at SNEC Level 3 by 08:30 AM on 16 Dec 2026", "Book follow-up with family doctor within 2 weeks to review medication and diet"), or null if none.
-   - \`summaryInUserLanguage\`: A concise 1-2 sentence senior-friendly summary written in ${langLabel[language]}. For \`health_result\`, use calm, plain, non-diagnostic phrasing and advise consulting their doctor.
+   - \`summaryInUserLanguage\`: A concise 1-2 sentence senior-friendly summary written in ${langLabel[language]}. Use warm, neutral addressing (e.g., "you" / "您", never assuming "Ah Ma" or "Ah Gong"). For \`health_result\`, use calm, plain, non-diagnostic phrasing and advise consulting their doctor.
 2. Run strict verification checks:
    - \`checks.matchesLiveDraft\`: true if \`liveDraft\` was provided and its payee, amount (within $0.01, ignoring sign convention differences for rebates), and due date match your independent reading; false if any key figure/date/payee disagrees or if \`liveDraft\` is null.
    - \`checks.arithmeticValid\`: If the letter shows itemized arithmetic (e.g., Previous Balance + Current Charges = Total Due, or Total Charges - Medisave/Subsidy = Net Payable, or Subtotal + GST = Total), verify the exact math and set true or false. Otherwise set null.
