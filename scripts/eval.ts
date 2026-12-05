@@ -57,6 +57,7 @@ interface SampleEvalOutcome {
   } | null;
   checks: {
     amountMatch: boolean;
+    dueDateMatch: boolean;
     typeMatch: boolean;
     confidenceMatch: boolean;
     suspiciousMatch: boolean;
@@ -74,6 +75,8 @@ interface EvalReport {
     passRate: number;
     amountsChecked: number;
     amountsMatched: number;
+    dueDatesChecked: number;
+    dueDatesMatched: number;
     blurryExpected: number;
     blurryCaught: number;
     suspiciousExpected: number;
@@ -154,8 +157,13 @@ function evaluateSample(
   sample: SampleManifestEntry,
   actual: VerificationResult,
 ): SampleEvalOutcome["checks"] {
-  const actualSuspicious =
-    actual.letterType === "suspicious" || !actual.checks.officialPayeeVerified;
+  const isMedicalNonBill =
+    actual.letterType === "appointment" ||
+    actual.letterType === "health_result";
+  const actualSuspicious = isMedicalNonBill
+    ? false
+    : actual.letterType === "suspicious" ||
+      !actual.checks.officialPayeeVerified;
 
   const suspiciousMatch = sample.isSuspicious === actualSuspicious;
 
@@ -180,8 +188,14 @@ function evaluateSample(
       Math.abs(actual.amountSgd - sample.amountSgd) <= 0.01;
   }
 
+  const dueDateMatch =
+    sample.expectedConfidence === "low" || sample.dueDate === null
+      ? true
+      : actual.dueDate === sample.dueDate;
+
   return {
     amountMatch,
+    dueDateMatch,
     typeMatch,
     confidenceMatch,
     suspiciousMatch,
@@ -270,6 +284,7 @@ async function main(): Promise<void> {
       const checks = evaluateSample(sample, verified);
       const passed =
         checks.amountMatch &&
+        checks.dueDateMatch &&
         checks.typeMatch &&
         checks.confidenceMatch &&
         checks.suspiciousMatch;
@@ -348,6 +363,7 @@ async function main(): Promise<void> {
         actual: null,
         checks: {
           amountMatch: false,
+          dueDateMatch: false,
           typeMatch: false,
           confidenceMatch: false,
           suspiciousMatch: false,
@@ -363,6 +379,13 @@ async function main(): Promise<void> {
     (r) => r.expected.expectedConfidence !== "low",
   );
   const amountsMatched = amountTargets.filter((r) => r.checks.amountMatch).length;
+  const dueDateTargets = results.filter(
+    (r) =>
+      r.expected.expectedConfidence !== "low" && r.expected.dueDate !== null,
+  );
+  const dueDatesMatched = dueDateTargets.filter(
+    (r) => r.checks.dueDateMatch,
+  ).length;
   const blurryTargets = results.filter(
     (r) => r.expected.expectedConfidence === "low",
   );
@@ -388,6 +411,8 @@ async function main(): Promise<void> {
       passRate: total > 0 ? Math.round((passedCount / total) * 100) : 0,
       amountsChecked: amountTargets.length,
       amountsMatched,
+      dueDatesChecked: dueDateTargets.length,
+      dueDatesMatched,
       blurryExpected: blurryTargets.length,
       blurryCaught,
       suspiciousExpected: suspiciousTargets.length,
@@ -404,6 +429,8 @@ async function main(): Promise<void> {
     Status: r.passed ? "PASS" : "FAIL",
     "Exp Amt": formatAmount(r.expected.amountSgd),
     "Act Amt": r.actual ? formatAmount(r.actual.amountSgd) : "ERR",
+    "Exp Due": r.expected.dueDate ?? "null",
+    "Act Due": r.actual ? (r.actual.dueDate ?? "null") : "ERR",
     "Exp Type": r.expected.letterType,
     "Act Type": r.actual?.letterType ?? "ERR",
     Conf: r.actual?.confidence ?? "ERR",
@@ -415,6 +442,7 @@ async function main(): Promise<void> {
   console.log(
     `Summary: ${report.summary.passed}/${report.summary.total} passed (${report.summary.passRate}%) | ` +
       `Amounts: ${amountsMatched}/${amountTargets.length} | ` +
+      `Due dates: ${dueDatesMatched}/${dueDateTargets.length} | ` +
       `Blurry caught: ${blurryCaught}/${blurryTargets.length} | ` +
       `Suspicious caught: ${suspiciousCaught}/${suspiciousTargets.length} | ` +
       `Avg latency: ${avgLatencyMs}ms`,

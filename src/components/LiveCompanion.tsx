@@ -84,6 +84,7 @@ type VerifyBannerState =
       healthStatus: HealthStatus | null;
       actionRequired: string | null;
       officialUrl: string | null;
+      hasLiveDraft: boolean;
     }
   | {
       kind: "self_corrected";
@@ -597,6 +598,7 @@ export function LiveCompanion({
           healthStatus: v.healthStatus ?? null,
           actionRequired: v.actionRequired ?? null,
           officialUrl: v.checks.officialContactOrUrl,
+          hasLiveDraft: liveDraft !== null,
         });
       }
     },
@@ -1427,7 +1429,8 @@ export function LiveCompanion({
               <div className="space-y-0.5">
                 <div>
                   <span>
-                    Verified (2/2) · {banner.payee}
+                    {banner.hasLiveDraft ? "Verified (2/2 Match)" : "Verified"}{" "}
+                    · {banner.payee}
                     {banner.amountSgd !== null
                       ? ` — ${formatSgd(banner.amountSgd)}`
                       : banner.letterType === "appointment" && banner.dueDate

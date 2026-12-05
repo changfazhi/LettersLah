@@ -284,7 +284,9 @@ export function LedgerPanel({
   const renderCard = (record: LetterRecord) => {
     const isSuspicious =
       record.letterType === "suspicious" ||
-      !record.verification.checks.officialPayeeVerified;
+      (!record.verification.checks.officialPayeeVerified &&
+        record.letterType !== "appointment" &&
+        record.letterType !== "health_result");
     const isSelfCorrected = !isSuspicious && record.status === "self_corrected";
     const isExpanded = Boolean(expandedIds[record.id]);
     const typeMeta = getLetterTypeMeta(record.letterType);
@@ -567,7 +569,9 @@ export function LedgerPanel({
                     className="h-5 w-5 shrink-0"
                     aria-hidden="true"
                   />
-                  <span>Verified (2/2 Match)</span>
+                  <span>
+                    {record.liveDraft ? "Verified (2/2 Match)" : "Verified"}
+                  </span>
                 </>
               )}
               {isExpanded ? (

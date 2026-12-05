@@ -288,7 +288,9 @@ export function FamilyView({
   const suspiciousCount = letters.filter(
     (l) =>
       l.letterType === "suspicious" ||
-      !l.verification.checks.officialPayeeVerified
+      (!l.verification.checks.officialPayeeVerified &&
+        l.letterType !== "appointment" &&
+        l.letterType !== "health_result")
   ).length;
 
   return (
@@ -566,7 +568,9 @@ export function FamilyView({
                 {filteredLetters.map((record) => {
                   const isSuspicious =
                     record.letterType === "suspicious" ||
-                    !record.verification.checks.officialPayeeVerified;
+                    (!record.verification.checks.officialPayeeVerified &&
+                      record.letterType !== "appointment" &&
+                      record.letterType !== "health_result");
                   const isSelfCorrected =
                     !isSuspicious && record.status === "self_corrected";
                   const officialHref = record.verification.checks
@@ -725,11 +729,15 @@ export function FamilyView({
                                   className="h-3.5 w-3.5"
                                   aria-hidden="true"
                                 />
-                                <span>2/2 Match</span>
+                                <span>Verified (2/2 Match)</span>
                               </div>
                             ) : (
-                              <div className="mt-1 text-xs text-slate-500">
-                                Direct Hydrogen check
+                              <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+                                <CheckCircle2
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                                <span>Verified</span>
                               </div>
                             )}
                           </>

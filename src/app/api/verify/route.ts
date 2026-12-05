@@ -104,9 +104,13 @@ function computeStatuses(
   const isLowConfidence =
     verification.confidence === "low" ||
     verification.checks.blurryFields.length > 0;
-  const isSuspicious =
-    verification.letterType === "suspicious" ||
-    !verification.checks.officialPayeeVerified;
+  const isMedicalNonBill =
+    verification.letterType === "appointment" ||
+    verification.letterType === "health_result";
+  const isSuspicious = isMedicalNonBill
+    ? false
+    : verification.letterType === "suspicious" ||
+      !verification.checks.officialPayeeVerified;
   const isSelfCorrected =
     hasLiveDraft && !verification.checks.matchesLiveDraft;
 
@@ -232,7 +236,7 @@ export async function POST(request: NextRequest) {
       Boolean(liveDraft),
     );
 
-    if (verification.confidence === "low") {
+    if (verificationStatus === "low_confidence") {
       return NextResponse.json({
         verification,
         verificationStatus,

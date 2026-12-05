@@ -42,6 +42,8 @@ interface NormalizedEvalSummary {
   runAt: string | null;
   amountsMatched: number | null;
   amountsChecked: number | null;
+  dueDatesMatched: number | null;
+  dueDatesChecked: number | null;
   blurryCaught: number | null;
   blurryExpected: number | null;
   suspiciousCaught: number | null;
@@ -169,6 +171,14 @@ function normalizeEvalPayload(raw: unknown): NormalizedEvalSummary | null {
     amountsChecked:
       typeof summaryObj?.amountsChecked === "number"
         ? summaryObj.amountsChecked
+        : null,
+    dueDatesMatched:
+      typeof summaryObj?.dueDatesMatched === "number"
+        ? summaryObj.dueDatesMatched
+        : null,
+    dueDatesChecked:
+      typeof summaryObj?.dueDatesChecked === "number"
+        ? summaryObj.dueDatesChecked
         : null,
     blurryCaught:
       typeof summaryObj?.blurryCaught === "number"
@@ -441,13 +451,20 @@ export function TechEvalModal({ isOpen, onClose }: TechEvalModalProps) {
 
                   {/* Granular Check Breakdown Pills */}
                   {(evalData.amountsChecked !== null ||
+                    evalData.dueDatesChecked !== null ||
                     evalData.blurryExpected !== null ||
                     evalData.suspiciousExpected !== null) && (
                     <div className="mt-3 flex flex-wrap gap-2 border-t border-emerald-200/80 pt-2.5 text-xs font-semibold text-emerald-950">
                       {evalData.amountsChecked !== null && (
-                        <span className="rounded-md bg-white/90 border border-emerald-200 px-2 py-0.5">
+                        <span className="rounded-md bg-white/90 border border-emerald-200 px-2 py-0.5 tabular-nums">
                           Exact Amounts: {evalData.amountsMatched}/
                           {evalData.amountsChecked}
+                        </span>
+                      )}
+                      {evalData.dueDatesChecked !== null && (
+                        <span className="rounded-md bg-white/90 border border-emerald-200 px-2 py-0.5 tabular-nums">
+                          Due Dates: {evalData.dueDatesMatched}/
+                          {evalData.dueDatesChecked}
                         </span>
                       )}
                       {evalData.blurryExpected !== null && (
