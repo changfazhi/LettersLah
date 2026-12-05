@@ -36,7 +36,7 @@ export function LanguagePicker({
       <div
         role="radiogroup"
         aria-labelledby="language-picker-heading"
-        className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4"
+        className="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
       >
         {LANGUAGE_OPTIONS.map((option) => {
           const isSelected = option.code === value;

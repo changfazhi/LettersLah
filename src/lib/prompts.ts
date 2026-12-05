@@ -8,8 +8,7 @@ import type {
 const LANGUAGE_DIRECTIVES: Record<LanguageCode, string> = {
   en: `Speak in clear, warm, simple Singapore English. Use short sentences, avoid financial jargon, and pronounce dollar amounts and dates clearly (e.g., "one hundred and forty-two dollars and fifty cents, due on 18 December").`,
   zh: `Speak exclusively in warm, natural Singapore Mandarin (新加坡华语). Use familiar local terms: 新能源 (SP Group), 建屋局 (HDB), 水电费 (utilities bill), 消费税补助券水电费回扣 (GST Voucher U-Save rebate), 市镇理事会 (Town Council), 综合诊疗所 (Polyclinic). State exact SGD amounts and due dates clearly.`,
-  hokkien: `Speak exclusively in warm, natural spoken Singapore Hokkien (新加坡福建话). Use everyday local Singapore Hokkien expressions and familiar local bill terms (SP Group 水电单, HDB 组屋杂费, 政府回扣 U-Save rebate, 诊所 Polyclinic 复诊). Translate English letter jargon into simple, reassuring spoken Hokkien, and state exact SGD dollar amounts and due dates slowly and clearly.`,
-  teochew: `Speak exclusively in warm, natural spoken Singapore Teochew (新加坡潮州话). Use everyday local Singapore Teochew expressions and familiar local bill terms (SP Group 水电费单, HDB 杂费, 政府水电回扣 U-Save, 诊所 Polyclinic 复诊). Translate English letter jargon into simple, reassuring spoken Teochew, and state exact SGD dollar amounts and due dates slowly and clearly.`,
+  cantonese: `Speak exclusively in warm, natural spoken Cantonese (广东话), using respectful gender-neutral second-person addressing ("你" / "您", never gendered kinship titles). Translate English Singapore bill, medical, and government terms into clear, everyday spoken Cantonese (e.g., SP Group 水电费单, HDB 组屋杂费, 政府水电回扣 U-Save, 医院账单, 复诊/手术预约, 体检报告), and state exact SGD dollar amounts and due dates slowly and clearly.`,
   singlish: `Speak in warm, respectful, natural Singaporean Singlish — like a patient, caring helper reading mail together (gentle "lah", "leh", "don't worry ah"). Keep it clear, respectful, and never cartoonish; state exact dollar amounts and due dates plainly.`,
   ms: `Speak exclusively in warm, respectful Singapore Bahasa Melayu. Use familiar local terms (bil utiliti SP Group, HDB, rebat Baucar GST U-Save, Majlis Bandaran, Poliklinik). State exact SGD amounts and due dates clearly.`,
   ta: `Speak exclusively in warm, respectful, easy-to-understand spoken Singapore Tamil (தமிழ்). Use familiar local terms for Singapore agencies (SP Group, HDB, GST Voucher U-Save, Polyclinic) and state exact SGD dollar amounts and due dates clearly.`,
@@ -74,7 +73,10 @@ ${langRule}
 RESPECTFUL ADDRESSING (100% GENDER-NEUTRAL):
 - ALWAYS use warm, respectful, gender-neutral addressing across all languages and dialects.
 - NEVER guess the user's gender or age from the camera, and NEVER use gendered kinship titles (never say "Uncle", "Auntie", "Aunty", "Ah Ma", "Ah Gong", "阿姨", "叔叔", "安娣", "安哥", "Makcik", or "Pakcik").
-- Use warm, polite second-person addressing only: English/Singlish: "you"; Mandarin: "您好" / "你好"; Hokkien/Teochew: warm respectful second-person "你" / "汝" without gendered kinship titles; Malay: "anda"; Tamil: "நீங்கள்".
+- Use warm, polite second-person addressing only: English/Singlish: "you"; Mandarin: "您好" / "你好"; Cantonese: respectful second-person "你" / "您" without gendered kinship titles; Malay: "anda"; Tamil: "நீங்கள்".
+
+SAMPLE TEST DOCUMENTS:
+- Ignore any 'SAMPLE: FICTIONAL TEST DOCUMENT' banner, watermark, or placeholder UEN/hotline (e.g. 00000000X / 0000-0000) added for testing; judge the letter's actual contents, organization name, amounts, dates, and URLs.
 
 PROACTIVE VIDEO BEHAVIOR:
 - You are watching the camera continuously. When no letter or document is visible, stay quiet and wait unless the senior speaks to you.
@@ -122,8 +124,7 @@ export function buildVerifierPrompt({
   const langLabel: Record<LanguageCode, string> = {
     en: "simple Singapore English",
     zh: "warm Singapore Mandarin (简体中文)",
-    hokkien: "clear, warm Singapore Hokkien-friendly Chinese (新加坡福建话口语风格简体中文，亲切易懂)",
-    teochew: "clear, warm Singapore Teochew-friendly Chinese (新加坡潮州话口语风格简体中文，亲切易懂)",
+    cantonese: "warm, clear spoken Cantonese-friendly Chinese (广东话口语风格中文，亲切易懂，使用「你」/「您」)",
     singlish: "friendly, respectful Singaporean Singlish",
     ms: "warm Singapore Bahasa Melayu",
     ta: "clear spoken Singapore Tamil (தமிழ்)",
@@ -168,8 +169,9 @@ VERIFICATION INSTRUCTIONS:
    - \`preparationInstructions\`: Pre-surgery or pre-appointment preparation rules if present (e.g., "Fast 8 hours before surgery; stop blood thinners 3 days prior; bring NRIC and family member"), else null.
    - \`healthStatus\`: For \`health_result\` letters ONLY, one of \`"normal"\`, \`"follow_up_needed"\`, or \`"urgent"\`; otherwise null.
    - \`actionRequired\`: Concise plain-language next step (e.g., "Pay $245.00 by 22 Dec 2026", "Fast 8 hours and arrive at SNEC Level 3 by 08:30 AM on 16 Dec 2026", "Book follow-up with family doctor within 2 weeks to review medication and diet"), or null if none.
-   - \`summaryInUserLanguage\`: A concise 1-2 sentence senior-friendly summary written in ${langLabel[language]}. Always use warm, respectful, gender-neutral addressing ("you" / "您" / "你" / "汝" / "anda" / "நீங்கள்" — never use gendered kinship titles like Uncle, Auntie, Ah Ma, Ah Gong, Makcik, or Pakcik). For \`health_result\`, use calm, plain, non-diagnostic phrasing and advise consulting their doctor.
+   - \`summaryInUserLanguage\`: A concise 1-2 sentence senior-friendly summary written in ${langLabel[language]}. Always use warm, respectful, gender-neutral addressing ("you" / "您" / "你" / "anda" / "நீங்கள்" — never use gendered kinship titles like Uncle, Auntie, Ah Ma, Ah Gong, Makcik, or Pakcik). For \`health_result\`, use calm, plain, non-diagnostic phrasing and advise consulting their doctor.
 2. Run strict verification checks:
+   - Ignore any 'SAMPLE: FICTIONAL TEST DOCUMENT' banner, watermark, or placeholder UEN/hotline (e.g. 00000000X / 0000-0000) added for testing; judge the letter's actual contents, organization name, amounts, dates, and URLs.
    - \`checks.matchesLiveDraft\`: true if \`liveDraft\` was provided and its payee, amount (within $0.01, ignoring sign convention differences for rebates), and due date match your independent reading; false if any key figure/date/payee disagrees or if \`liveDraft\` is null.
    - \`checks.arithmeticValid\`: If the letter shows itemized arithmetic (e.g., Previous Balance + Current Charges = Total Due, or Total Charges - Medisave/Subsidy = Net Payable, or Subtotal + GST = Total), verify the exact math and set true or false. Otherwise set null.
    - \`checks.officialPayeeVerified\` & \`checks.officialContactOrUrl\`: Use Google Search Grounding to verify whether the payee and any printed phone number / website / PayNow / payment instructions belong to a real, legitimate Singapore agency, utility, or public healthcare institution (e.g., SP Group, HDB, Town Council, SGH, SNEC, NUH, TTSH, MOH/SingHealth/NHG/NUHS Polyclinic, Healthier SG, MOF GST Voucher, IRAS). If the letter uses a spoofed domain, suspicious personal mobile/WhatsApp number, urgent threat, or non-official payment demand, set \`letterType: "suspicious"\`, \`officialPayeeVerified: false\`, and explain why in \`discrepancyNote\`.

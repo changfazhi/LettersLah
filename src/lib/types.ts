@@ -3,8 +3,7 @@ import { z } from "zod";
 export const LanguageCodeSchema = z.enum([
   "en",
   "zh",
-  "hokkien",
-  "teochew",
+  "cantonese",
   "singlish",
   "ms",
   "ta",
@@ -43,18 +42,11 @@ export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
     description: "Warm Singapore Mandarin",
   },
   {
-    code: "hokkien",
-    label: "Hokkien",
-    nativeLabel: "福建话",
+    code: "cantonese",
+    label: "Cantonese",
+    nativeLabel: "广东话",
     defaultVoice: "Aoede",
-    description: "Warm Singapore Hokkien",
-  },
-  {
-    code: "teochew",
-    label: "Teochew",
-    nativeLabel: "潮州话",
-    defaultVoice: "Leda",
-    description: "Warm Singapore Teochew",
+    description: "Warm Singapore Cantonese",
   },
   {
     code: "singlish",

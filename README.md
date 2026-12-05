@@ -14,7 +14,7 @@
 
 Many seniors and lower-income households in Singapore receive critical bills, hospital invoices, surgery confirmations, health checkup reports, and government notices in English. Amounts get missed, rebates aren't connected to bills, preparation instructions (like fasting before surgery) are overlooked, and scam letters create stress—because understanding a letter often means waiting for a family member to visit.
 
-**LetterLah** lets anyone hold up a physical letter to a phone or laptop camera—**without pressing a button**—and hear a clear, warm explanation in **English, Mandarin (中文), Hokkien (福建话), Teochew (潮州话), Singlish, Malay (Bahasa Melayu), or Tamil (தமிழ்)**. Behind the scenes, it runs a **second Gemini model for independent self-verification**, verifies official Singapore agencies via **Google Search Grounding**, remembers all letters across the household, and syncs live to **Family Mode** with **Google Calendar / `.ics`** reminders.
+**LetterLah** lets anyone hold up a physical letter to a phone or laptop camera—**without pressing a button**—and hear a clear, warm explanation in **Mandarin (中文), Cantonese (广东话), Singlish, English, Malay (Bahasa Melayu), or Tamil (தமிழ்)**. Behind the scenes, it runs a **second Gemini model for independent self-verification**, verifies official Singapore agencies via **Google Search Grounding**, remembers all letters across the household, and syncs live to **Family Mode** with **Google Calendar / `.ics`** reminders.
 
 ---
 
@@ -44,7 +44,7 @@ flowchart LR
     Browser -->|"1. Request short-lived token"| TOK
     TOK -->|"Ephemeral Token"| Browser
     CAM & MIC <-->|"2. Direct WebSocket (0.39s TTFA)"| LIVE
-    LIVE -->|"Spoken Explanation (7 languages/dialects)"| SPK
+    LIVE -->|"Spoken Explanation (6 languages & dialects)"| SPK
     LIVE -.->|"3. Parallel Tool Call: verify_and_log_letter"| Browser
     Browser -->|"4. Full-Res JPEG + Live Draft"| VER
     VER -->|"Independent Audit + Payee Grounding"| HYD
@@ -96,8 +96,8 @@ sequenceDiagram
 
 ## Key Features
 
-### 1. 7 Singapore Languages & Dialects (Gender-Neutral)
-* Supports **Mandarin (中文), Hokkien (福建话), Teochew (潮州话), Singlish, English, Malay (Bahasa Melayu), and Tamil (தமிழ்)**.
+### 1. 6 Languages & Dialects (Gender-Neutral)
+* Supports **Mandarin (中文), Cantonese (广东话), Singlish, English, Malay (Bahasa Melayu), and Tamil (தமிழ்)**.
 * Uses **100% respectful, gender-neutral addressing** across all languages so there is never an awkward misgendering moment.
 * Displays the active language in **English** on the top-right video overlay for clarity.
 
@@ -121,7 +121,7 @@ sequenceDiagram
 ## How to Use LetterLah
 
 ### Senior Mode (Scanning & Listening)
-1. **Pick a Language or Dialect** — Tap one of the 7 large buttons (e.g., **Hokkien**, **Teochew**, **Mandarin**, or **Singlish**).
+1. **Pick a Language or Dialect** — Tap one of the 6 large buttons (e.g., **Mandarin**, **Cantonese 广东话**, or **Singlish**).
 2. **Start Live Session** — Tap **Start Live Session** and allow camera & microphone access.
    * *On a phone:* Tap **Flip Camera** in the top-right of the video to switch to the **Rear Camera** and point it down at the letter.
 3. **Hold Up Any Letter** — No buttons to press! Gemini 4 Live watches proactively, explains the letter aloud, verifies the numbers in the background, and saves it to the ledger.
