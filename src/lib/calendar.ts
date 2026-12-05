@@ -30,6 +30,23 @@ function addDaysUtc(date: Date, days: number): Date {
   return next;
 }
 
+function getTomorrowUtc(): Date {
+  const now = new Date();
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)
+  );
+}
+
+/**
+ * Returns all non-suspicious letters eligible for calendar reminder export.
+ * Letters without an explicit due date are still included as a next-day review reminder.
+ */
+export function getExportableCalendarRecords(
+  records: LetterRecord[]
+): LetterRecord[] {
+  return records.filter((r) => r.letterType !== "suspicious");
+}
+
 function buildEventTitle(record: LetterRecord): string {
   if (record.letterType === "appointment") {
     return `Appointment: ${record.payee}`;
@@ -48,7 +65,10 @@ function buildEventTitle(record: LetterRecord): string {
   return `Pay ${record.payee}`;
 }
 
-function buildEventDetails(record: LetterRecord): string {
+function buildEventDetails(
+  record: LetterRecord,
+  isDefaultReviewDate: boolean
+): string {
   const lines: string[] = [
     `Payee: ${record.payee}`,
     `Type: ${record.letterType.replace("_", " ")}`,
@@ -59,6 +79,8 @@ function buildEventDetails(record: LetterRecord): string {
   }
   if (record.dueDate) {
     lines.push(`Due Date: ${record.dueDate}`);
+  } else if (isDefaultReviewDate) {
+    lines.push("Reminder Type: Next-day review reminder (no due date printed)");
   }
   if (record.accountRefLast4) {
     lines.push(`Account Ref: ****${record.accountRefLast4}`);
@@ -88,15 +110,15 @@ function buildEventDetails(record: LetterRecord): string {
  * Builds a Google Calendar event creation URL for a verified LetterRecord.
  */
 export function buildGoogleCalendarUrl(record: LetterRecord): string {
-  const startDate =
-    parseIsoDate(record.dueDate) ?? addDaysUtc(new Date(), 1);
+  const parsedDue = parseIsoDate(record.dueDate);
+  const startDate = parsedDue ?? getTomorrowUtc();
   const endDate = addDaysUtc(startDate, 1);
 
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: buildEventTitle(record),
     dates: `${formatUtcDateYmd(startDate)}/${formatUtcDateYmd(endDate)}`,
-    details: buildEventDetails(record),
+    details: buildEventDetails(record, parsedDue === null),
     location:
       record.verification.checks.officialContactOrUrl || "Singapore",
   });
@@ -123,7 +145,8 @@ function formatUtcTimestamp(date: Date): string {
 }
 
 /**
- * Generates an RFC 5545 .ics calendar payload for all non-suspicious letters with a due date.
+ * Generates an RFC 5545 .ics calendar payload for all non-suspicious letters.
+ * Letters without a printed due date default to a next-day review reminder.
  */
 export function generateIcsContent(
   records: LetterRecord[],
@@ -131,19 +154,16 @@ export function generateIcsContent(
 ): string {
   const nowStamp = formatUtcTimestamp(new Date());
   const safeHousehold = householdId.replace(/[^a-zA-Z0-9_-]/g, "") || "demo";
-
-  const validRecords = records.filter(
-    (r) =>
-      r.letterType !== "suspicious" &&
-      r.verification.checks.officialPayeeVerified !== false &&
-      parseIsoDate(r.dueDate) !== null
-  );
+  const validRecords = getExportableCalendarRecords(records);
 
   const events = validRecords.map((record) => {
-    const startDate = parseIsoDate(record.dueDate)!;
+    const parsedDue = parseIsoDate(record.dueDate);
+    const startDate = parsedDue ?? getTomorrowUtc();
     const endDate = addDaysUtc(startDate, 1);
     const title = escapeIcsText(buildEventTitle(record));
-    const description = escapeIcsText(buildEventDetails(record));
+    const description = escapeIcsText(
+      buildEventDetails(record, parsedDue === null)
+    );
     const location = escapeIcsText(
       record.verification.checks.officialContactOrUrl || "Singapore"
     );
@@ -173,7 +193,7 @@ export function generateIcsContent(
     "PRODID:-//LetterLah//Singapore Senior Mail Companion//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    `X-WR-CALNAME:${escapeIcsText(`LetterLah Deadlines (${safeHousehold})`)}`,
+    `X-WR-CALNAME:${escapeIcsText(`LetterLah Reminders (${safeHousehold})`)}`,
     ...events,
     "END:VCALENDAR",
     "",
@@ -182,16 +202,21 @@ export function generateIcsContent(
 
 /**
  * Generates and triggers a browser download of a valid .ics calendar file
- * for all upcoming deadlines in the household.
+ * for all non-suspicious letters in the household.
+ * Returns the number of events exported.
  */
 export function downloadIcsFile(
   records: LetterRecord[],
   householdId: string
-): void {
-  if (typeof window === "undefined" || typeof document === "undefined") return;
+): number {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return 0;
+  }
 
-  const icsContent = generateIcsContent(records, householdId);
-  const safeHousehold = householdId.replace(/[^a-zA-Z0-9_-]/g, "") || "demo";
+  const exportable = getExportableCalendarRecords(records);
+  if (exportable.length === 0) return 0;
+
+  const icsContent = generateIcsContent(exportable, householdId);
   const blob = new Blob([icsContent], {
     type: "text/calendar;charset=utf-8",
   });
@@ -199,7 +224,8 @@ export function downloadIcsFile(
 
   const link = document.createElement("a");
   link.href = url;
-  link.download = `letterlah-${safeHousehold}-deadlines.ics`;
+  link.download = "letterlah-reminders.ics";
+  link.style.display = "none";
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -207,4 +233,6 @@ export function downloadIcsFile(
   window.setTimeout(() => {
     URL.revokeObjectURL(url);
   }, 1000);
+
+  return exportable.length;
 }

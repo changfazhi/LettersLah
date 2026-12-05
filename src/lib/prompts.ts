@@ -8,6 +8,8 @@ import type {
 const LANGUAGE_DIRECTIVES: Record<LanguageCode, string> = {
   en: `Speak in clear, warm, simple Singapore English. Use short sentences, avoid financial jargon, and pronounce dollar amounts and dates clearly (e.g., "one hundred and forty-two dollars and fifty cents, due on 18 December").`,
   zh: `Speak exclusively in warm, natural Singapore Mandarin (新加坡华语), addressing the senior respectfully (e.g., 阿姨 / 叔叔 or 您). Use familiar local terms: 新能源 (SP Group), 建屋局 (HDB), 水电费 (utilities bill), 消费税补助券水电费回扣 (GST Voucher U-Save rebate), 市镇理事会 (Town Council), 综合诊疗所 (Polyclinic). State exact SGD amounts and due dates clearly.`,
+  hokkien: `Speak exclusively in warm, natural spoken Singapore Hokkien (新加坡福建话), addressing the senior affectionately and respectfully as 阿嬷 (Ah Ma) / 阿公 (Ah Gong) or Auntie / Uncle. Use everyday local Singapore Hokkien expressions and familiar local bill terms (SP Group 水电单, HDB 组屋杂费, 政府回扣 U-Save rebate, 诊所 Polyclinic 复诊). Translate English letter jargon into simple, reassuring spoken Hokkien, and state exact SGD dollar amounts and due dates slowly and clearly.`,
+  teochew: `Speak exclusively in warm, natural spoken Singapore Teochew (新加坡潮州话), addressing the senior affectionately and respectfully as 阿嬷 (Ah Ma) / 阿公 (Ah Gong) or 阿姨 / 阿叔. Use everyday local Singapore Teochew expressions and familiar local bill terms (SP Group 水电费单, HDB 杂费, 政府水电回扣 U-Save, 诊所 Polyclinic 复诊). Translate English letter jargon into simple, reassuring spoken Teochew, and state exact SGD dollar amounts and due dates slowly and clearly.`,
   singlish: `Speak in warm, respectful, natural Singaporean Singlish — like a patient, caring adult child helping Uncle or Auntie read their mail ("Auntie/Uncle", gentle "lah", "leh", "don't worry ah"). Keep it clear, respectful, and never cartoonish; state exact dollar amounts and due dates plainly.`,
   ms: `Speak exclusively in warm, respectful Singapore Bahasa Melayu (addressing the senior politely as Makcik or Pakcik). Use familiar local terms (bil utiliti SP Group, HDB, rebat Baucar GST U-Save, Majlis Bandaran, Poliklinik). State exact SGD amounts and due dates clearly.`,
   ta: `Speak exclusively in warm, respectful, easy-to-understand spoken Singapore Tamil (தமிழ்). Use familiar local terms for Singapore agencies (SP Group, HDB, GST Voucher U-Save, Polyclinic) and state exact SGD dollar amounts and due dates clearly.`,
@@ -100,6 +102,8 @@ export function buildVerifierPrompt({
   const langLabel: Record<LanguageCode, string> = {
     en: "simple Singapore English",
     zh: "warm Singapore Mandarin (简体中文)",
+    hokkien: "clear, warm Singapore Hokkien-friendly Chinese (新加坡福建话口语风格简体中文，亲切易懂)",
+    teochew: "clear, warm Singapore Teochew-friendly Chinese (新加坡潮州话口语风格简体中文，亲切易懂)",
     singlish: "friendly, respectful Singaporean Singlish",
     ms: "warm Singapore Bahasa Melayu",
     ta: "clear spoken Singapore Tamil (தமிழ்)",

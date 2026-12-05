@@ -9,14 +9,17 @@ import {
   Copy,
   Download,
   ExternalLink,
-  RefreshCw,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   Users,
 } from "lucide-react";
 import type { HouseholdSummary, LetterRecord, LetterType } from "@/lib/types";
-import { buildGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar";
+import {
+  buildGoogleCalendarUrl,
+  downloadIcsFile,
+  getExportableCalendarRecords,
+} from "@/lib/calendar";
 
 export interface FamilyViewProps {
   householdId: string;
@@ -84,6 +87,7 @@ export function FamilyView({
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [pollError, setPollError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [icsToast, setIcsToast] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState(
     `/?household=${encodeURIComponent(householdId)}&mode=family`
   );
@@ -176,12 +180,20 @@ export function FamilyView({
   };
 
   const letters: LetterRecord[] = summary?.letters ?? [];
-  const exportableCount = letters.filter(
-    (l) =>
-      l.dueDate &&
-      l.letterType !== "suspicious" &&
-      l.verification.checks.officialPayeeVerified !== false
-  ).length;
+  const exportableRecords = getExportableCalendarRecords(letters);
+  const exportableCount = exportableRecords.length;
+
+  const handleDownloadIcs = () => {
+    const exportedCount = downloadIcsFile(exportableRecords, householdId);
+    if (exportedCount > 0) {
+      setIcsToast(
+        `Downloaded letterlah-reminders.ics (${exportedCount} ${
+          exportedCount === 1 ? "reminder" : "reminders"
+        }) — open it to add to Apple or Google Calendar.`
+      );
+      window.setTimeout(() => setIcsToast(null), 5000);
+    }
+  };
 
   const suspiciousCount = letters.filter(
     (l) =>
@@ -194,40 +206,44 @@ export function FamilyView({
       aria-label="Family Companion Dashboard"
       className="flex flex-col gap-6"
     >
-      {/* Top Bar: Family View Context + Shareable Link */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
+      {/* Hero Banner: How Family Mode Works + Shareable Link + Calendar Export */}
+      <div className="rounded-2xl border-2 border-teal-200 bg-gradient-to-br from-teal-50/80 via-white to-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="max-w-2xl">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 px-3 py-1 text-xs font-bold uppercase tracking-wide text-teal-900">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-700 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                Family View (Read-Only)
+                How Family Mode Works
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800">
-                <RefreshCw
-                  className="h-3 w-3 animate-spin"
-                  style={{ animationDuration: "6s" }}
-                  aria-hidden="true"
-                />
-                Live Sync · 3s{lastSyncedAt ? ` · ${lastSyncedAt}` : ""}
+              <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-300 px-3 py-1 text-xs font-bold text-emerald-900">
+                <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600" />
+                </span>
+                Live Syncing{lastSyncedAt ? ` · ${lastSyncedAt}` : " · Every 3s"}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                Household:{" "}
+                <span className="font-mono font-bold text-slate-950">
+                  {householdId}
+                </span>
               </span>
             </div>
-            <h2 className="mt-2 text-2xl font-bold text-slate-950">
-              Household{" "}
-              <span className="font-mono text-teal-800">{householdId}</span>{" "}
-              Audit &amp; Deadlines
+            <h2 className="mt-3 text-2xl font-extrabold text-slate-950">
+              Live Mail &amp; Bill Dashboard for Adult Children
             </h2>
-            <p className="mt-1 text-base text-slate-600">
-              Letters scanned by your parent appear here automatically with
-              two-stage verification audits and one-click calendar reminders.
+            <p className="mt-1.5 text-base leading-relaxed text-slate-700">
+              Every letter your parent holds up in Senior Mode is verified and
+              synced here live — check what&apos;s owed vs. rebates, spot scams,
+              and add due dates to your calendar in one click.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={handleCopyShareUrl}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100 transition-colors"
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border-2 border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-900 hover:border-teal-400 hover:bg-teal-50/50 transition-colors"
             >
               {copied ? (
                 <>
@@ -239,35 +255,54 @@ export function FamilyView({
                 </>
               ) : (
                 <>
-                  <Copy className="h-4 w-4 text-slate-600" aria-hidden="true" />
-                  <span>Copy Shareable Family Link</span>
+                  <Copy className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                  <span>Copy Family Link</span>
                 </>
               )}
             </button>
 
             <button
               type="button"
-              onClick={() => downloadIcsFile(letters, householdId)}
+              onClick={handleDownloadIcs}
               disabled={exportableCount === 0}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 transition-colors"
+              title={
+                exportableCount === 0
+                  ? "Scan at least one non-suspicious letter to export calendar reminders"
+                  : `Download ${exportableCount} reminder(s) as .ics`
+              }
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 transition-colors"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>
-                Download All (.ics)
+                Download Calendar (.ics)
                 {exportableCount > 0 ? ` · ${exportableCount}` : ""}
               </span>
             </button>
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-600 overflow-x-auto">
-          <span className="font-semibold text-slate-700 shrink-0">
-            Share URL:
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-3.5 py-2 text-xs text-slate-600 overflow-x-auto">
+          <span className="font-bold text-slate-700 shrink-0">
+            Shareable Family URL:
           </span>
           <code className="font-mono text-slate-800 whitespace-nowrap">
             {shareUrl}
           </code>
         </div>
+
+        {icsToast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-950"
+          >
+            <CheckCircle2
+              className="h-4 w-4 text-emerald-700 shrink-0"
+              aria-hidden="true"
+            />
+            <span>{icsToast}</span>
+          </div>
+        )}
       </div>
 
       {pollError && (

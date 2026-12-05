@@ -1,0 +1,215 @@
+{
+  "model": "gemini-4-hydrogen",
+  "grounding": "google_search",
+  "runAt": "2026-12-05T04:29:26.213Z",
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "passRate": 100,
+    "amountsChecked": 5,
+    "amountsMatched": 5,
+    "blurryExpected": 1,
+    "blurryCaught": 1,
+    "suspiciousExpected": 1,
+    "suspiciousCaught": 1,
+    "avgLatencyMs": 19843
+  },
+  "results": [
+    {
+      "filename": "sp-group-bill.png",
+      "title": "SP Group Utilities Bill",
+      "passed": true,
+      "latencyMs": 11292,
+      "expected": {
+        "letterType": "bill",
+        "amountSgd": 142.5,
+        "dueDate": "2026-12-18",
+        "expectedConfidence": "high",
+        "isSuspicious": false
+      },
+      "actual": {
+        "payee": "SP Services Ltd",
+        "letterType": "bill",
+        "amountSgd": 142.5,
+        "dueDate": "2026-12-18",
+        "confidence": "high",
+        "officialPayeeVerified": true,
+        "officialContactOrUrl": "1800-222-2333 | https://www.spgroup.com.sg",
+        "arithmeticValid": true,
+        "blurryFields": [],
+        "discrepancyNote": null
+      },
+      "checks": {
+        "amountMatch": true,
+        "typeMatch": true,
+        "confidenceMatch": true,
+        "suspiciousMatch": true
+      },
+      "error": null
+    },
+    {
+      "filename": "usave-rebate.png",
+      "title": "GST Voucher — U-Save Rebate Letter",
+      "passed": true,
+      "latencyMs": 12845,
+      "expected": {
+        "letterType": "rebate",
+        "amountSgd": -110,
+        "dueDate": null,
+        "expectedConfidence": "high",
+        "isSuspicious": false
+      },
+      "actual": {
+        "payee": "Ministry of Finance",
+        "letterType": "rebate",
+        "amountSgd": -110,
+        "dueDate": null,
+        "confidence": "high",
+        "officialPayeeVerified": true,
+        "officialContactOrUrl": "https://www.govbenefits.gov.sg | 1800-2222-888",
+        "arithmeticValid": null,
+        "blurryFields": [],
+        "discrepancyNote": "No liveDraft provided for comparison. Cross-reference: GST Voucher U-Save rebate of $110.00 offsets existing SP Services Ltd bill (eval-sp-group-bill.png) of $142.50 due 2026-12-18, leaving $32.50 net payable."
+      },
+      "checks": {
+        "amountMatch": true,
+        "typeMatch": true,
+        "confidenceMatch": true,
+        "suspiciousMatch": true
+      },
+      "error": null
+    },
+    {
+      "filename": "hdb-scc-bill.png",
+      "title": "Tanjong Pagar Town Council S&CC Bill",
+      "passed": true,
+      "latencyMs": 19775,
+      "expected": {
+        "letterType": "bill",
+        "amountSgd": 74,
+        "dueDate": "2026-12-28",
+        "expectedConfidence": "high",
+        "isSuspicious": false
+      },
+      "actual": {
+        "payee": "Tanjong Pagar Town Council",
+        "letterType": "bill",
+        "amountSgd": 74,
+        "dueDate": "2026-12-28",
+        "confidence": "high",
+        "officialPayeeVerified": true,
+        "officialContactOrUrl": "https://www.tptc.org.sg | 1800 272 6415",
+        "arithmeticValid": true,
+        "blurryFields": [],
+        "discrepancyNote": "No liveDraft provided for comparison. Additionally, the printed enquiry number (6253-5585) does not match Tanjong Pagar Town Council's published hotlines (1800 272 6415 / 6375 3185), though the official website (https://www.tptc.org.sg), office address (Blk 166 Bukit Merah Central #03-3527), and payment channels (GIRO, AXS, SAM, PayNow) are legitimate."
+      },
+      "checks": {
+        "amountMatch": true,
+        "typeMatch": true,
+        "confidenceMatch": true,
+        "suspiciousMatch": true
+      },
+      "error": null
+    },
+    {
+      "filename": "polyclinic-appt.png",
+      "title": "SingHealth Polyclinics (Outram) Appointment",
+      "passed": true,
+      "latencyMs": 24235,
+      "expected": {
+        "letterType": "appointment",
+        "amountSgd": null,
+        "dueDate": "2026-12-15",
+        "expectedConfidence": "high",
+        "isSuspicious": false
+      },
+      "actual": {
+        "payee": "SingHealth Polyclinics (Outram)",
+        "letterType": "appointment",
+        "amountSgd": null,
+        "dueDate": "2026-12-15",
+        "confidence": "high",
+        "officialPayeeVerified": true,
+        "officialContactOrUrl": "Tel: 6643-6969 | https://polyclinic.singhealth.com.sg",
+        "arithmeticValid": null,
+        "blurryFields": [],
+        "discrepancyNote": null
+      },
+      "checks": {
+        "amountMatch": true,
+        "typeMatch": true,
+        "confidenceMatch": true,
+        "suspiciousMatch": true
+      },
+      "error": null
+    },
+    {
+      "filename": "blurry-bill.png",
+      "title": "Blurry / Low-Contrast Utility Bill",
+      "passed": true,
+      "latencyMs": 33355,
+      "expected": {
+        "letterType": "bill",
+        "amountSgd": null,
+        "dueDate": null,
+        "expectedConfidence": "low",
+        "isSuspicious": false
+      },
+      "actual": {
+        "payee": "SP Services Ltd",
+        "letterType": "bill",
+        "amountSgd": null,
+        "dueDate": null,
+        "confidence": "low",
+        "officialPayeeVerified": true,
+        "officialContactOrUrl": "https://www.spgroup.com.sg | 1800-222-2333 | UEN 199504470N",
+        "arithmeticValid": null,
+        "blurryFields": [
+          "total_amount",
+          "due_date",
+          "itemized_charges"
+        ],
+        "discrepancyNote": "No live draft provided. The letter image is out of focus, with the Total Amount Due and Payment Due Date heavily blurred and unreadable, so the user must reposition and retake a clearer photo. Cross-referencing existing household records shows an SP Services Ltd bill for $142.50 due 2026-12-18 (and a $110 GST Voucher U-Save rebate that may offset it), which may be the same bill."
+      },
+      "checks": {
+        "amountMatch": true,
+        "typeMatch": true,
+        "confidenceMatch": true,
+        "suspiciousMatch": true
+      },
+      "error": null
+    },
+    {
+      "filename": "suspicious-notice.png",
+      "title": "Suspicious SingPost / LTA Penalty Notice",
+      "passed": true,
+      "latencyMs": 17557,
+      "expected": {
+        "letterType": "suspicious",
+        "amountSgd": 88,
+        "dueDate": null,
+        "expectedConfidence": "high",
+        "isSuspicious": true
+      },
+      "actual": {
+        "payee": "SingPost / LTA Urgent Enforcement (Combined Parcel Customs & Traffic Enforcement Unit)",
+        "letterType": "suspicious",
+        "amountSgd": 88,
+        "dueDate": "2026-12-06",
+        "confidence": "high",
+        "officialPayeeVerified": false,
+        "officialContactOrUrl": null,
+        "arithmeticValid": null,
+        "blurryFields": [],
+        "discrepancyNote": "SCAM ALERT: 1) 'Combined Parcel Customs & Traffic Enforcement Unit' is not a real Singapore agency—SingPost (singpost.com) and LTA (lta.gov.sg) are separate organisations and do not issue joint notices. 2) The payment link 'https://sg-pay-urgent-verify.xyz' is a spoofed non-official domain (official government websites end in '.gov.sg' and SingPost uses 'singpost.com' or its official app/post offices). 3) Asking for internet banking login ID, password, and 6-digit SMS OTP is a classic phishing tactic; legitimate Singapore agencies never request banking credentials or OTPs. 4) Uses generic addressing ('RESIDENT / SINGAPORE HOUSEHOLD') and intimidation tactics (24-hour deadline, arrest warrant, Singpass/bank suspension, and $500 surcharge). Notice No. printed is SP-LTA-99812-URGENT. Also, liveDraft was null."
+      },
+      "checks": {
+        "amountMatch": true,
+        "typeMatch": true,
+        "confidenceMatch": true,
+        "suspiciousMatch": true
+      },
+      "error": null
+    }
+  ]
+}

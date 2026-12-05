@@ -39,7 +39,7 @@ export function LanguagePicker({
       <div
         role="radiogroup"
         aria-labelledby="language-picker-heading"
-        className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5"
+        className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4"
       >
         {LANGUAGE_OPTIONS.map((option) => {
           const isSelected = option.code === value;
@@ -49,10 +49,11 @@ export function LanguagePicker({
               type="button"
               role="radio"
               aria-checked={isSelected}
+              title={option.description}
               disabled={disabled}
               onClick={() => onChange(option.code)}
               className={[
-                "group relative flex min-h-[60px] flex-col items-start justify-center rounded-2xl border-2 px-4 py-2.5 text-left transition-all",
+                "group relative flex min-h-[64px] flex-col items-start justify-center rounded-2xl border-2 px-3.5 py-2.5 text-left transition-all",
                 "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40",
                 isSelected
                   ? "border-emerald-800 bg-emerald-700 text-white shadow-sm"

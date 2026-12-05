@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
+  Check,
   CheckCircle2,
+  Clock,
   Cloud,
   Cpu,
   FlaskConical,
@@ -38,6 +40,13 @@ interface NormalizedEvalSummary {
   passRate: number;
   model: string;
   runAt: string | null;
+  amountsMatched: number | null;
+  amountsChecked: number | null;
+  blurryCaught: number | null;
+  blurryExpected: number | null;
+  suspiciousCaught: number | null;
+  suspiciousExpected: number | null;
+  avgLatencyMs: number | null;
   rows: NormalizedEvalRow[];
 }
 
@@ -105,9 +114,11 @@ function normalizeEvalPayload(raw: unknown): NormalizedEvalSummary | null {
       officialPayeeVerified:
         typeof checks.officialPayeeVerified === "boolean"
           ? checks.officialPayeeVerified
-          : typeof r.officialPayeeVerified === "boolean"
-            ? r.officialPayeeVerified
-            : null,
+          : typeof actual.officialPayeeVerified === "boolean"
+            ? actual.officialPayeeVerified
+            : typeof r.officialPayeeVerified === "boolean"
+              ? r.officialPayeeVerified
+              : null,
       note: String(r.error ?? r.reason ?? r.note ?? ""),
     };
   });
@@ -144,22 +155,93 @@ function normalizeEvalPayload(raw: unknown): NormalizedEvalSummary | null {
     passRate,
     model: String(obj.model ?? "gemini-4-hydrogen"),
     runAt:
-      typeof obj.timestamp === "string"
-        ? obj.timestamp
-        : typeof obj.generatedAt === "string"
-          ? obj.generatedAt
-          : typeof obj.runAt === "string"
-            ? obj.runAt
+      typeof obj.runAt === "string"
+        ? obj.runAt
+        : typeof obj.timestamp === "string"
+          ? obj.timestamp
+          : typeof obj.generatedAt === "string"
+            ? obj.generatedAt
             : null,
+    amountsMatched:
+      typeof summaryObj?.amountsMatched === "number"
+        ? summaryObj.amountsMatched
+        : null,
+    amountsChecked:
+      typeof summaryObj?.amountsChecked === "number"
+        ? summaryObj.amountsChecked
+        : null,
+    blurryCaught:
+      typeof summaryObj?.blurryCaught === "number"
+        ? summaryObj.blurryCaught
+        : null,
+    blurryExpected:
+      typeof summaryObj?.blurryExpected === "number"
+        ? summaryObj.blurryExpected
+        : null,
+    suspiciousCaught:
+      typeof summaryObj?.suspiciousCaught === "number"
+        ? summaryObj.suspiciousCaught
+        : null,
+    suspiciousExpected:
+      typeof summaryObj?.suspiciousExpected === "number"
+        ? summaryObj.suspiciousExpected
+        : null,
+    avgLatencyMs:
+      typeof summaryObj?.avgLatencyMs === "number"
+        ? summaryObj.avgLatencyMs
+        : null,
     rows,
   };
 }
 
 export function TechEvalModal({ isOpen, onClose }: TechEvalModalProps) {
   const [loading, setLoading] = useState(false);
+  const [justRefreshed, setJustRefreshed] = useState(false);
   const [evalData, setEvalData] = useState<NormalizedEvalSummary | null>(null);
   const [manifestSamples, setManifestSamples] = useState<ManifestSample[]>([]);
-  const [fetchNonce, setFetchNonce] = useState(0);
+
+  const fetchResults = useCallback(async (isManualRefresh = false) => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/samples/eval-results.json?t=${Date.now()}`, {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" },
+      });
+      if (res.ok) {
+        const json: unknown = await res.json();
+        const normalized = normalizeEvalPayload(json);
+        if (normalized) {
+          setEvalData(normalized);
+          if (isManualRefresh) {
+            setJustRefreshed(true);
+            window.setTimeout(() => setJustRefreshed(false), 2000);
+          }
+          setLoading(false);
+          return;
+        }
+      }
+    } catch {
+      // Fallback to manifest preview below
+    }
+
+    setEvalData(null);
+
+    try {
+      const manifestRes = await fetch(`/samples/manifest.json?t=${Date.now()}`, {
+        cache: "no-store",
+      });
+      if (manifestRes.ok) {
+        const items = (await manifestRes.json()) as ManifestSample[];
+        if (Array.isArray(items)) {
+          setManifestSamples(items);
+        }
+      }
+    } catch {
+      // Ignore manifest errors
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -173,51 +255,8 @@ export function TechEvalModal({ isOpen, onClose }: TechEvalModalProps) {
 
   useEffect(() => {
     if (!isOpen) return;
-    let active = true;
-
-    const load = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch("/samples/eval-results.json", {
-          cache: "no-store",
-        });
-        if (res.ok) {
-          const json: unknown = await res.json();
-          const normalized = normalizeEvalPayload(json);
-          if (active && normalized) {
-            setEvalData(normalized);
-            setLoading(false);
-            return;
-          }
-        }
-      } catch {
-        // Fallback to manifest preview below
-      }
-
-      if (active) setEvalData(null);
-
-      try {
-        const manifestRes = await fetch("/samples/manifest.json", {
-          cache: "no-store",
-        });
-        if (manifestRes.ok) {
-          const items = (await manifestRes.json()) as ManifestSample[];
-          if (active && Array.isArray(items)) {
-            setManifestSamples(items);
-          }
-        }
-      } catch {
-        // Ignore manifest errors
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-
-    void load();
-    return () => {
-      active = false;
-    };
-  }, [isOpen, fetchNonce]);
+    void fetchResults(false);
+  }, [isOpen, fetchResults]);
 
   if (!isOpen) return null;
 
@@ -280,8 +319,8 @@ export function TechEvalModal({ isOpen, onClose }: TechEvalModalProps) {
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   Direct browser WebSocket via short-lived ephemeral token (
                   <code className="font-mono">POST /api/token</code>). Streams 1
-                  FPS video + 16kHz PCM mic for ~0.39s TTFA voice in 5 SG
-                  languages.
+                  FPS video + 16kHz PCM mic for ~0.39s TTFA voice in 7 SG
+                  languages &amp; dialects.
                 </p>
               </div>
 
@@ -326,8 +365,8 @@ export function TechEvalModal({ isOpen, onClose }: TechEvalModalProps) {
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   Hosted in <code className="font-mono">asia-southeast1</code>{" "}
                   with household-scoped ledger sync, Family View live polling,
-                  Google Calendar deep links, and <code className="font-mono">.ics</code>{" "}
-                  exports.
+                  Google Calendar deep links, and{" "}
+                  <code className="font-mono">.ics</code> exports.
                 </p>
               </div>
             </div>
@@ -335,39 +374,101 @@ export function TechEvalModal({ isOpen, onClose }: TechEvalModalProps) {
 
           {/* Eval Results */}
           <div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-                Verification Benchmark ({evalData ? evalData.model : "6 SG Samples"})
+                Verification Benchmark (
+                {evalData ? evalData.model : "6 SG Samples"})
               </h3>
               <button
                 type="button"
-                onClick={() => setFetchNonce((n) => n + 1)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                onClick={() => void fetchResults(true)}
+                disabled={loading}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-900 hover:bg-teal-100 disabled:opacity-60 transition-colors"
               >
-                <RefreshCw
-                  className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
-                  aria-hidden="true"
-                />
-                Refresh
+                {justRefreshed ? (
+                  <>
+                    <Check
+                      className="h-3.5 w-3.5 text-emerald-700"
+                      aria-hidden="true"
+                    />
+                    <span className="text-emerald-800">Updated</span>
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+                      aria-hidden="true"
+                    />
+                    <span>{loading ? "Refreshing..." : "Refresh Results"}</span>
+                  </>
+                )}
               </button>
             </div>
 
             {evalData ? (
               <div className="mt-3 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
-                      Overall Pass Rate
-                    </p>
-                    <p className="text-2xl font-extrabold text-emerald-950">
-                      {evalData.passed} / {evalData.total} Passed (
-                      {evalData.passRate}%)
-                    </p>
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                        Overall Pass Rate
+                      </p>
+                      <p className="text-2xl font-extrabold text-emerald-950">
+                        {evalData.passed} / {evalData.total} Passed (
+                        {evalData.passRate}%)
+                      </p>
+                    </div>
+                    {evalData.runAt && (
+                      <div className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-emerald-900">
+                        <Clock
+                          className="h-3.5 w-3.5 text-emerald-700 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          Run:{" "}
+                          {new Date(evalData.runAt).toLocaleString("en-SG", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            second: "2-digit",
+                          })}
+                        </span>
+                      </div>
+                    )}
                   </div>
-                  {evalData.runAt && (
-                    <p className="text-xs font-medium text-emerald-800">
-                      Run at: {new Date(evalData.runAt).toLocaleString("en-SG")}
-                    </p>
+
+                  {/* Granular Check Breakdown Pills */}
+                  {(evalData.amountsChecked !== null ||
+                    evalData.blurryExpected !== null ||
+                    evalData.suspiciousExpected !== null) && (
+                    <div className="mt-3 flex flex-wrap gap-2 border-t border-emerald-200/80 pt-2.5 text-xs font-semibold text-emerald-950">
+                      {evalData.amountsChecked !== null && (
+                        <span className="rounded-md bg-white/90 border border-emerald-200 px-2 py-0.5">
+                          Exact Amounts: {evalData.amountsMatched}/
+                          {evalData.amountsChecked}
+                        </span>
+                      )}
+                      {evalData.blurryExpected !== null && (
+                        <span className="rounded-md bg-white/90 border border-emerald-200 px-2 py-0.5">
+                          Blurry Re-Frame Caught: {evalData.blurryCaught}/
+                          {evalData.blurryExpected}
+                        </span>
+                      )}
+                      {evalData.suspiciousExpected !== null && (
+                        <span className="rounded-md bg-white/90 border border-emerald-200 px-2 py-0.5">
+                          Scam Payee Caught: {evalData.suspiciousCaught}/
+                          {evalData.suspiciousExpected}
+                        </span>
+                      )}
+                      {evalData.avgLatencyMs !== null && (
+                        <span className="rounded-md bg-white/90 border border-emerald-200 px-2 py-0.5">
+                          Avg Verify:{" "}
+                          {(evalData.avgLatencyMs / 1000).toFixed(1)}s
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
 

@@ -3,6 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
+  ArrowRight,
   Check,
   FlaskConical,
   Home,
@@ -261,32 +262,94 @@ function LetterLahWorkspace() {
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         {mode === "senior" ? (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-            {/* Left / Primary Column: Language Picker + Live Camera Companion */}
-            <div className="flex flex-col gap-5 lg:col-span-7">
-              <LanguagePicker
-                value={language}
-                onChange={setLanguage}
-                disabled={isVerifying}
-              />
-              <LiveCompanion
-                householdId={householdId}
-                language={language}
-                summary={summary}
-                onLedgerUpdated={setSummary}
-                onVerifyingChange={setIsVerifying}
-              />
-            </div>
+          <div className="flex flex-col gap-5">
+            {/* Scannable 3-Step Flow Bar */}
+            <ol
+              aria-label="How LetterLah works"
+              className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+            >
+              <li className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm font-extrabold text-white">
+                    1
+                  </span>
+                  <div>
+                    <p className="text-base font-bold text-slate-950 leading-tight">
+                      Choose Language
+                    </p>
+                    <p className="text-sm text-slate-600">
+                      Mandarin, Hokkien, Teochew &amp; more
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight
+                  className="hidden h-4 w-4 shrink-0 text-slate-400 sm:block"
+                  aria-hidden="true"
+                />
+              </li>
 
-            {/* Right Column: Running High-Contrast Senior Ledger */}
-            <div className="lg:col-span-5">
-              <LedgerPanel
-                summary={summary}
-                householdId={householdId}
-                isLoading={isLoadingLedger}
-                isVerifying={isVerifying}
-                onLedgerUpdated={setSummary}
-              />
+              <li className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm font-extrabold text-white">
+                    2
+                  </span>
+                  <div>
+                    <p className="text-base font-bold text-slate-950 leading-tight">
+                      Hold Up Letter to Camera
+                    </p>
+                    <p className="text-sm text-slate-600">
+                      Speaks aloud hands-free, no button needed
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight
+                  className="hidden h-4 w-4 shrink-0 text-slate-400 sm:block"
+                  aria-hidden="true"
+                />
+              </li>
+
+              <li className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-sm font-extrabold text-white">
+                  3
+                </span>
+                <div>
+                  <p className="text-base font-bold text-slate-950 leading-tight">
+                    Verified &amp; Saved Automatically
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    Double-checked &amp; synced to Family Mode
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+              {/* Left / Primary Column: Language Picker + Live Camera Companion */}
+              <div className="flex flex-col gap-5 lg:col-span-7">
+                <LanguagePicker
+                  value={language}
+                  onChange={setLanguage}
+                  disabled={isVerifying}
+                />
+                <LiveCompanion
+                  householdId={householdId}
+                  language={language}
+                  summary={summary}
+                  onLedgerUpdated={setSummary}
+                  onVerifyingChange={setIsVerifying}
+                />
+              </div>
+
+              {/* Right Column: Running High-Contrast Senior Ledger */}
+              <div className="lg:col-span-5">
+                <LedgerPanel
+                  summary={summary}
+                  householdId={householdId}
+                  isLoading={isLoadingLedger}
+                  isVerifying={isVerifying}
+                  onLedgerUpdated={setSummary}
+                />
+              </div>
             </div>
           </div>
         ) : (
