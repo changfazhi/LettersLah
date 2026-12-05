@@ -31,6 +31,7 @@ import {
   RefreshCw,
   ShieldAlert,
   Square,
+  SwitchCamera,
   Upload,
   Volume2,
 } from "lucide-react";
@@ -234,6 +235,9 @@ export function LiveCompanion({
   const [isConnecting, setIsConnecting] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
+  const [videoDevices, setVideoDevices] = useState<MediaDeviceInfo[]>([]);
+  const [isSwitchingCamera, setIsSwitchingCamera] = useState(false);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -251,6 +255,8 @@ export function LiveCompanion({
   const streamCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const hiResCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const cameraStreamRef = useRef<MediaStream | null>(null);
+  const facingModeRef = useRef<"user" | "environment">("user");
+  const activeDeviceIdRef = useRef<string | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const micHandleRef = useRef<MicCaptureHandle | null>(null);
   const playbackQueueRef = useRef<AudioPlaybackQueue | null>(null);
@@ -328,47 +334,172 @@ export function LiveCompanion({
     };
   }, []);
 
-  // Ensure laptop webcam preview is active (unmirrored!)
-  const startCamera = useCallback(async (): Promise<boolean> => {
-    if (cameraStreamRef.current && videoRef.current?.srcObject) {
-      setCameraReady(true);
-      setCameraError(null);
-      return true;
-    }
-
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraError("Camera access is not supported in this browser.");
-      return false;
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-          facingMode: "user",
-        },
-        audio: false,
-      });
-
-      cameraStreamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play().catch(() => undefined);
+  // Ensure webcam/phone camera preview is active (unmirrored!)
+  // Supports switching between rear ("environment") & front ("user") cameras
+  // or cycling multiple desktop webcams without interrupting an active Live session.
+  const startCamera = useCallback(
+    async (options?: {
+      facingMode?: "user" | "environment";
+      deviceId?: string | null;
+      forceRestart?: boolean;
+    }): Promise<boolean> => {
+      const forceRestart = options?.forceRestart ?? false;
+      if (
+        !forceRestart &&
+        cameraStreamRef.current &&
+        videoRef.current?.srcObject
+      ) {
+        setCameraReady(true);
+        setCameraError(null);
+        return true;
       }
-      setCameraReady(true);
-      setCameraError(null);
-      return true;
-    } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Unable to access webcam. Check browser permissions.";
-      setCameraError(msg);
-      setCameraReady(false);
-      return false;
+
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setCameraError("Camera access is not supported in this browser.");
+        return false;
+      }
+
+      const targetFacing = options?.facingMode ?? facingModeRef.current;
+      const targetDeviceId = options?.deviceId ?? null;
+
+      // Stop previous video tracks before opening a new camera (required on iOS Safari / Android)
+      if (cameraStreamRef.current) {
+        cameraStreamRef.current.getTracks().forEach((track) => track.stop());
+        cameraStreamRef.current = null;
+      }
+
+      const primaryConstraints: MediaTrackConstraints = targetDeviceId
+        ? {
+            deviceId: { exact: targetDeviceId },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          }
+        : {
+            facingMode: { ideal: targetFacing },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          };
+
+      try {
+        let stream: MediaStream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: primaryConstraints,
+            audio: false,
+          });
+        } catch {
+          // Fallback to relaxed constraints if exact deviceId or ideal resolution fails
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: targetFacing },
+            audio: false,
+          });
+        }
+
+        cameraStreamRef.current = stream;
+        const videoTrack = stream.getVideoTracks()[0];
+        const settings = videoTrack?.getSettings?.();
+        if (settings?.deviceId) {
+          activeDeviceIdRef.current = settings.deviceId;
+        }
+        if (
+          settings?.facingMode === "user" ||
+          settings?.facingMode === "environment"
+        ) {
+          facingModeRef.current = settings.facingMode;
+          setFacingMode(settings.facingMode);
+        } else {
+          facingModeRef.current = targetFacing;
+          setFacingMode(targetFacing);
+        }
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play().catch(() => undefined);
+        }
+
+        // Refresh enumerated video devices after permission is granted
+        if (navigator.mediaDevices.enumerateDevices) {
+          navigator.mediaDevices
+            .enumerateDevices()
+            .then((devices) => {
+              const cams = devices.filter((d) => d.kind === "videoinput");
+              setVideoDevices(cams);
+            })
+            .catch(() => undefined);
+        }
+
+        setCameraReady(true);
+        setCameraError(null);
+        return true;
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "Unable to access camera. Check browser permissions.";
+        setCameraError(msg);
+        setCameraReady(false);
+        return false;
+      }
+    },
+    [],
+  );
+
+  // Flip between rear & front camera (mobile) or cycle multiple webcams (desktop)
+  // without tearing down the active Gemini 4 Live WebSocket or microphone stream.
+  const handleFlipCamera = useCallback(async () => {
+    if (isSwitchingCamera) return;
+    setIsSwitchingCamera(true);
+    try {
+      const prevDeviceId = activeDeviceIdRef.current;
+      const nextFacing: "user" | "environment" =
+        facingModeRef.current === "user" ? "environment" : "user";
+
+      // Check if current track reports mobile facingMode or if we should cycle desktop devices
+      const currentTrack = cameraStreamRef.current?.getVideoTracks()[0];
+      const currentSettings = currentTrack?.getSettings?.();
+      const hasFacingMode =
+        currentSettings?.facingMode === "user" ||
+        currentSettings?.facingMode === "environment";
+
+      if (!hasFacingMode && videoDevices.length > 1) {
+        const currentIdx = videoDevices.findIndex(
+          (d) => d.deviceId === prevDeviceId,
+        );
+        const nextDevice =
+          videoDevices[(currentIdx + 1) % videoDevices.length];
+        await startCamera({
+          deviceId: nextDevice.deviceId,
+          facingMode: nextFacing,
+          forceRestart: true,
+        });
+      } else {
+        const ok = await startCamera({
+          facingMode: nextFacing,
+          forceRestart: true,
+        });
+        // If facingMode toggle landed on the same device and multiple cameras exist, cycle by deviceId
+        if (
+          ok &&
+          prevDeviceId &&
+          activeDeviceIdRef.current === prevDeviceId &&
+          videoDevices.length > 1
+        ) {
+          const currentIdx = videoDevices.findIndex(
+            (d) => d.deviceId === prevDeviceId,
+          );
+          const nextDevice =
+            videoDevices[(currentIdx + 1) % videoDevices.length];
+          await startCamera({
+            deviceId: nextDevice.deviceId,
+            facingMode: nextFacing,
+            forceRestart: true,
+          });
+        }
+      }
+    } finally {
+      setIsSwitchingCamera(false);
     }
-  }, []);
+  }, [isSwitchingCamera, startCamera, videoDevices]);
 
   // Auto-start unmirrored camera preview on mount so senior can frame their letter before pressing Start
   useEffect(() => {
@@ -1194,9 +1325,30 @@ export function LiveCompanion({
             <span>{currentPill.label}</span>
           </div>
 
-          <span className="rounded-full bg-slate-900/75 px-3 py-1 text-xs font-semibold text-slate-100 backdrop-blur-sm">
-            {selectedLanguageOption.nativeLabel} · Unmirrored
-          </span>
+          <div className="pointer-events-auto flex items-center gap-2">
+            <span className="rounded-full bg-slate-900/80 px-3 py-1.5 text-xs font-bold text-slate-100 shadow-sm backdrop-blur-sm sm:text-sm">
+              {selectedLanguageOption.label} ·{" "}
+              {facingMode === "environment" ? "Rear Cam" : "Unmirrored"}
+            </span>
+            <button
+              type="button"
+              disabled={isSwitchingCamera}
+              onClick={() => void handleFlipCamera()}
+              aria-label="Flip camera between rear and front"
+              title="Switch camera (Rear / Front / Webcam)"
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-slate-900/85 px-3 py-1.5 text-xs font-bold text-white shadow-md backdrop-blur-sm transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+            >
+              {isSwitchingCamera ? (
+                <Loader2
+                  className="h-4 w-4 animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                <SwitchCamera className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>Flip Camera</span>
+            </button>
+          </div>
         </div>
 
         {/* Camera Fallback Placeholder when camera is unavailable */}
