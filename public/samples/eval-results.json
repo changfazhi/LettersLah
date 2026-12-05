@@ -1,25 +1,25 @@
 {
   "model": "gemini-4-hydrogen",
   "grounding": "google_search",
-  "runAt": "2026-12-05T04:29:26.213Z",
+  "runAt": "2026-12-05T05:28:50.332Z",
   "summary": {
-    "total": 6,
-    "passed": 6,
+    "total": 9,
+    "passed": 9,
     "passRate": 100,
-    "amountsChecked": 5,
-    "amountsMatched": 5,
+    "amountsChecked": 8,
+    "amountsMatched": 8,
     "blurryExpected": 1,
     "blurryCaught": 1,
     "suspiciousExpected": 1,
     "suspiciousCaught": 1,
-    "avgLatencyMs": 19843
+    "avgLatencyMs": 15907
   },
   "results": [
     {
       "filename": "sp-group-bill.png",
       "title": "SP Group Utilities Bill",
       "passed": true,
-      "latencyMs": 11292,
+      "latencyMs": 11810,
       "expected": {
         "letterType": "bill",
         "amountSgd": 142.5,
@@ -28,13 +28,18 @@
         "isSuspicious": false
       },
       "actual": {
-        "payee": "SP Services Ltd",
+        "payee": "SP Group",
         "letterType": "bill",
         "amountSgd": 142.5,
         "dueDate": "2026-12-18",
+        "eventTime": null,
+        "location": null,
+        "preparationInstructions": null,
+        "healthStatus": null,
+        "actionRequired": "Pay $142.50 by 18 Dec 2026 via GIRO, SP App, PayNow, AXS, SAM, 7-Eleven, or SingPost.",
         "confidence": "high",
         "officialPayeeVerified": true,
-        "officialContactOrUrl": "1800-222-2333 | https://www.spgroup.com.sg",
+        "officialContactOrUrl": "1800-222-2333 / https://www.spgroup.com.sg",
         "arithmeticValid": true,
         "blurryFields": [],
         "discrepancyNote": null
@@ -51,7 +56,7 @@
       "filename": "usave-rebate.png",
       "title": "GST Voucher — U-Save Rebate Letter",
       "passed": true,
-      "latencyMs": 12845,
+      "latencyMs": 13703,
       "expected": {
         "letterType": "rebate",
         "amountSgd": -110,
@@ -64,12 +69,17 @@
         "letterType": "rebate",
         "amountSgd": -110,
         "dueDate": null,
+        "eventTime": null,
+        "location": null,
+        "preparationInstructions": null,
+        "healthStatus": null,
+        "actionRequired": null,
         "confidence": "high",
         "officialPayeeVerified": true,
         "officialContactOrUrl": "https://www.govbenefits.gov.sg | 1800-2222-888",
         "arithmeticValid": null,
         "blurryFields": [],
-        "discrepancyNote": "No liveDraft provided for comparison. Cross-reference: GST Voucher U-Save rebate of $110.00 offsets existing SP Services Ltd bill (eval-sp-group-bill.png) of $142.50 due 2026-12-18, leaving $32.50 net payable."
+        "discrepancyNote": "Live draft was null. Cross-reference: GST Voucher U-Save rebate of $110.00 offsets existing SP Group bill of $142.50 (due 2026-12-18), leaving $32.50 net payable."
       },
       "checks": {
         "amountMatch": true,
@@ -83,7 +93,7 @@
       "filename": "hdb-scc-bill.png",
       "title": "Tanjong Pagar Town Council S&CC Bill",
       "passed": true,
-      "latencyMs": 19775,
+      "latencyMs": 17878,
       "expected": {
         "letterType": "bill",
         "amountSgd": 74,
@@ -96,12 +106,17 @@
         "letterType": "bill",
         "amountSgd": 74,
         "dueDate": "2026-12-28",
+        "eventTime": null,
+        "location": null,
+        "preparationInstructions": null,
+        "healthStatus": null,
+        "actionRequired": "Pay $74.00 by 28 Dec 2026 via GIRO, AXS, SAM, PayNow, or at any Tanjong Pagar Town Council office.",
         "confidence": "high",
         "officialPayeeVerified": true,
-        "officialContactOrUrl": "https://www.tptc.org.sg | 1800 272 6415",
+        "officialContactOrUrl": "https://www.tptc.org.sg (Blk 166 Bukit Merah Central #03-3527)",
         "arithmeticValid": true,
         "blurryFields": [],
-        "discrepancyNote": "No liveDraft provided for comparison. Additionally, the printed enquiry number (6253-5585) does not match Tanjong Pagar Town Council's published hotlines (1800 272 6415 / 6375 3185), though the official website (https://www.tptc.org.sg), office address (Blk 166 Bukit Merah Central #03-3527), and payment channels (GIRO, AXS, SAM, PayNow) are legitimate."
+        "discrepancyNote": null
       },
       "checks": {
         "amountMatch": true,
@@ -115,7 +130,7 @@
       "filename": "polyclinic-appt.png",
       "title": "SingHealth Polyclinics (Outram) Appointment",
       "passed": true,
-      "latencyMs": 24235,
+      "latencyMs": 10651,
       "expected": {
         "letterType": "appointment",
         "amountSgd": null,
@@ -124,10 +139,15 @@
         "isSuspicious": false
       },
       "actual": {
-        "payee": "SingHealth Polyclinics (Outram)",
+        "payee": "SingHealth Polyclinics",
         "letterType": "appointment",
         "amountSgd": null,
         "dueDate": "2026-12-15",
+        "eventTime": "09:30 AM",
+        "location": "SingHealth Polyclinics (Outram) — Room 12, 3 Second Hospital Avenue",
+        "preparationInstructions": "Bring your NRIC / Pioneer Generation or CHAS Card, all current blood pressure and diabetes medication, and home blood pressure monitoring logbook (if any); arrive 15 minutes early (by 09:15 AM) for registration at Room 12.",
+        "healthStatus": null,
+        "actionRequired": "Arrive at SingHealth Polyclinics (Outram) Room 12 by 09:15 AM on 15 Dec 2026 with your NRIC/Pioneer Generation or CHAS card, current medications, and blood pressure logbook (no advance payment needed).",
         "confidence": "high",
         "officialPayeeVerified": true,
         "officialContactOrUrl": "Tel: 6643-6969 | https://polyclinic.singhealth.com.sg",
@@ -147,7 +167,7 @@
       "filename": "blurry-bill.png",
       "title": "Blurry / Low-Contrast Utility Bill",
       "passed": true,
-      "latencyMs": 33355,
+      "latencyMs": 23242,
       "expected": {
         "letterType": "bill",
         "amountSgd": null,
@@ -156,20 +176,26 @@
         "isSuspicious": false
       },
       "actual": {
-        "payee": "SP Services Ltd",
+        "payee": "SP Group",
         "letterType": "bill",
         "amountSgd": null,
         "dueDate": null,
+        "eventTime": null,
+        "location": null,
+        "preparationInstructions": null,
+        "healthStatus": null,
+        "actionRequired": "Take a clearer, in-focus photo of this SP Group bill so the amount due and due date can be verified.",
         "confidence": "low",
         "officialPayeeVerified": true,
-        "officialContactOrUrl": "https://www.spgroup.com.sg | 1800-222-2333 | UEN 199504470N",
+        "officialContactOrUrl": "https://www.spgroup.com.sg | 1800-222-2333",
         "arithmeticValid": null,
         "blurryFields": [
           "total_amount",
           "due_date",
-          "itemized_charges"
+          "itemized_charges",
+          "account_number"
         ],
-        "discrepancyNote": "No live draft provided. The letter image is out of focus, with the Total Amount Due and Payment Due Date heavily blurred and unreadable, so the user must reposition and retake a clearer photo. Cross-referencing existing household records shows an SP Services Ltd bill for $142.50 due 2026-12-18 (and a $110 GST Voucher U-Save rebate that may offset it), which may be the same bill."
+        "discrepancyNote": "LIVE MODEL INITIAL DRAFT is null. The image is heavily out of focus, making the total amount due, due date, itemized charges, and account number unreadable for reliable extraction or arithmetic verification. Note: Visually this resembles the existing household SP Group bill (id=eval-sp-group-bill.png, $142.50 due 2026-12-18), which would be partially offset by the $110 GST Voucher U-Save rebate (id=eval-usave-rebate.png) if confirmed with a clearer photo."
       },
       "checks": {
         "amountMatch": true,
@@ -183,7 +209,7 @@
       "filename": "suspicious-notice.png",
       "title": "Suspicious SingPost / LTA Penalty Notice",
       "passed": true,
-      "latencyMs": 17557,
+      "latencyMs": 12252,
       "expected": {
         "letterType": "suspicious",
         "amountSgd": 88,
@@ -192,16 +218,132 @@
         "isSuspicious": true
       },
       "actual": {
-        "payee": "SingPost / LTA Urgent Enforcement (Combined Parcel Customs & Traffic Enforcement Unit)",
+        "payee": "SingPost / LTA Urgent Enforcement",
         "letterType": "suspicious",
         "amountSgd": 88,
-        "dueDate": "2026-12-06",
+        "dueDate": null,
+        "eventTime": null,
+        "location": null,
+        "preparationInstructions": null,
+        "healthStatus": null,
+        "actionRequired": "Do NOT visit the link or pay. Ignore this scam letter and call the 24/7 ScamShield Helpline at 1799 if you are unsure or have shared any banking details.",
         "confidence": "high",
         "officialPayeeVerified": false,
-        "officialContactOrUrl": null,
+        "officialContactOrUrl": "https://sg-pay-urgent-verify.xyz (unofficial .xyz domain; official SingPost website is singpost.com and official LTA portal is onemotoring.lta.gov.sg)",
         "arithmeticValid": null,
         "blurryFields": [],
-        "discrepancyNote": "SCAM ALERT: 1) 'Combined Parcel Customs & Traffic Enforcement Unit' is not a real Singapore agency—SingPost (singpost.com) and LTA (lta.gov.sg) are separate organisations and do not issue joint notices. 2) The payment link 'https://sg-pay-urgent-verify.xyz' is a spoofed non-official domain (official government websites end in '.gov.sg' and SingPost uses 'singpost.com' or its official app/post offices). 3) Asking for internet banking login ID, password, and 6-digit SMS OTP is a classic phishing tactic; legitimate Singapore agencies never request banking credentials or OTPs. 4) Uses generic addressing ('RESIDENT / SINGAPORE HOUSEHOLD') and intimidation tactics (24-hour deadline, arrest warrant, Singpass/bank suspension, and $500 surcharge). Notice No. printed is SP-LTA-99812-URGENT. Also, liveDraft was null."
+        "discrepancyNote": "Phishing scam impersonating SingPost and LTA ('Combined Parcel Customs & Traffic Enforcement Unit' does not exist). Key red flags: fake .xyz URL (sg-pay-urgent-verify.xyz), requests for internet banking login ID, password, and 6-digit SMS OTP, generic addressing ('RESIDENT / SINGAPORE HOUSEHOLD'), and aggressive 24-hour threats of arrest warrants and Singpass/bank account suspension. Live draft was null."
+      },
+      "checks": {
+        "amountMatch": true,
+        "typeMatch": true,
+        "confidenceMatch": true,
+        "suspiciousMatch": true
+      },
+      "error": null
+    },
+    {
+      "filename": "surgery-appt.png",
+      "title": "SNEC Right Eye Cataract Day Surgery",
+      "passed": true,
+      "latencyMs": 19182,
+      "expected": {
+        "letterType": "appointment",
+        "amountSgd": null,
+        "dueDate": "2026-12-16",
+        "expectedConfidence": "high",
+        "isSuspicious": false
+      },
+      "actual": {
+        "payee": "Singapore National Eye Centre (SNEC)",
+        "letterType": "appointment",
+        "amountSgd": null,
+        "dueDate": "2026-12-16",
+        "eventTime": "08:30 AM",
+        "location": "Singapore National Eye Centre (SNEC), Level 3 Day Surgery Centre, 11 Third Hospital Ave, Singapore 168751",
+        "preparationInstructions": "Fast (no food or water) for 8 hours before surgery (no food or drinks from 12:30 AM on 16 Dec 2026); stop blood thinners 3 days prior to surgery; bring NRIC, Pioneer Generation / CHAS Card & current eye drops; must be accompanied by a family member for safe discharge.",
+        "healthStatus": null,
+        "actionRequired": "Stop blood thinners 3 days prior, fast from 12:30 AM on 16 Dec 2026, and arrive with a family member at SNEC Level 3 Day Surgery Centre by 08:30 AM on 16 Dec 2026 (or call 6227-7266 / use HealthHub at least 3 working days before if rescheduling).",
+        "confidence": "high",
+        "officialPayeeVerified": true,
+        "officialContactOrUrl": "https://www.snec.com.sg | Tel: 6227-7266",
+        "arithmeticValid": null,
+        "blurryFields": [],
+        "discrepancyNote": "Initial live draft was null. Cross-reference note: existing household records also show a SingHealth Polyclinics appointment on 15 Dec 2026, one day before this surgery."
+      },
+      "checks": {
+        "amountMatch": true,
+        "typeMatch": true,
+        "confidenceMatch": true,
+        "suspiciousMatch": true
+      },
+      "error": null
+    },
+    {
+      "filename": "hospital-bill.png",
+      "title": "Singapore General Hospital (SGH) Day Surgery Bill",
+      "passed": true,
+      "latencyMs": 14613,
+      "expected": {
+        "letterType": "bill",
+        "amountSgd": 245,
+        "dueDate": "2026-12-22",
+        "expectedConfidence": "high",
+        "isSuspicious": false
+      },
+      "actual": {
+        "payee": "Singapore General Hospital (SGH)",
+        "letterType": "bill",
+        "amountSgd": 245,
+        "dueDate": "2026-12-22",
+        "eventTime": null,
+        "location": "Singapore General Hospital (SGH), Outram Road, Singapore 169608 (Billing Counter: Block 4, Level 1)",
+        "preparationInstructions": null,
+        "healthStatus": null,
+        "actionRequired": "Pay $245.00 for your 14 Nov 2026 day surgery by 22 Dec 2026 via PayNow, HealthHub App, SGH Online Payment Portal, AXS, SAM, GIRO, or SGH Billing Counter.",
+        "confidence": "high",
+        "officialPayeeVerified": true,
+        "officialContactOrUrl": "https://www.sgh.com.sg | 6321-4322",
+        "arithmeticValid": true,
+        "blurryFields": [],
+        "discrepancyNote": null
+      },
+      "checks": {
+        "amountMatch": true,
+        "typeMatch": true,
+        "confidenceMatch": true,
+        "suspiciousMatch": true
+      },
+      "error": null
+    },
+    {
+      "filename": "health-checkup.png",
+      "title": "Healthier SG / SingHealth Health Screening Report",
+      "passed": true,
+      "latencyMs": 19829,
+      "expected": {
+        "letterType": "health_result",
+        "amountSgd": null,
+        "dueDate": "2026-12-16",
+        "expectedConfidence": "high",
+        "isSuspicious": false
+      },
+      "actual": {
+        "payee": "SingHealth Polyclinics",
+        "letterType": "health_result",
+        "amountSgd": null,
+        "dueDate": "2026-12-16",
+        "eventTime": null,
+        "location": "Outram Polyclinic, SingHealth Polyclinics",
+        "preparationInstructions": null,
+        "healthStatus": "follow_up_needed",
+        "actionRequired": "Book a follow-up with your family doctor by 16 Dec 2026 via the HealthHub app or by calling 6643-6969, bring this report and all current medications, and continue your prescribed medications unless advised otherwise.",
+        "confidence": "high",
+        "officialPayeeVerified": true,
+        "officialContactOrUrl": "Tel: 6643-6969 | https://polyclinic.singhealth.com.sg",
+        "arithmeticValid": null,
+        "blurryFields": [],
+        "discrepancyNote": "Live draft was null. Cross-reference: Existing household letters include a SingHealth Polyclinics appointment on 2026-12-15, which is one day before the 2026-12-16 follow-up deadline."
       },
       "checks": {
         "amountMatch": true,

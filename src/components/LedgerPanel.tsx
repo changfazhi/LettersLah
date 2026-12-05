@@ -395,12 +395,12 @@ export function LedgerPanel({
                 ) : null
               ) : record.amountSgd !== null ? (
                 <p
-                  className={`text-2xl font-extrabold ${
+                  className={`text-2xl font-extrabold tabular-nums ${
                     isSuspicious
                       ? "text-red-700 line-through"
                       : record.letterType === "rebate" || record.amountSgd < 0
-                        ? "text-emerald-700"
-                        : "text-slate-950"
+                        ? "text-[#157a4b]"
+                        : "text-[#1c1917]"
                   }`}
                 >
                   {formatSgd(record.amountSgd)}
@@ -702,64 +702,66 @@ export function LedgerPanel({
       aria-label="Household Letter Ledger"
       className="flex flex-col gap-5"
     >
-      {/* Top Net Balance Banner */}
-      <div className="rounded-2xl border-2 border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-4">
+      {/* Top Net Balance Sheet (no nested cards — clean editorial ledger layout) */}
+      <div className="paper-sheet rounded-3xl p-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#e4ddd1] pb-5">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+            <p className="text-sm font-semibold text-[#57534e]">
               Net Payable (SGD)
             </p>
             <p
-              className={`mt-1 text-4xl font-extrabold tracking-tight ${
-                netPayable > 0 ? "text-slate-950" : "text-emerald-700"
+              className={`font-display mt-1 text-5xl font-bold tracking-tight tabular-nums ${
+                netPayable > 0 ? "text-[#1c1917]" : "text-[#157a4b]"
               }`}
               data-testid="net-payable-amount"
             >
               {formatSgd(netPayable)}
             </p>
           </div>
-          <div className="rounded-xl bg-teal-50 px-3.5 py-2 text-right border border-teal-200">
-            <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">
+          <div className="rounded-2xl bg-[#ebf5f3] px-4 py-2 text-right border border-[#cde6e1]">
+            <p className="text-xs font-semibold text-[#0a524a]">
               Saved Letters
             </p>
-            <p className="text-2xl font-bold text-teal-950">{letters.length}</p>
+            <p className="font-display text-2xl font-bold text-[#09453e] tabular-nums">
+              {letters.length}
+            </p>
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <p className="text-sm font-medium text-slate-600">Total Bills</p>
-            <p className="mt-0.5 text-xl font-bold text-slate-900">
+        <div className="mt-4 grid grid-cols-1 divide-y divide-[#e4ddd1] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="py-2.5 sm:py-1 sm:pr-4">
+            <p className="text-sm font-medium text-[#57534e]">Total Bills</p>
+            <p className="mt-0.5 text-xl font-bold text-[#1c1917] tabular-nums">
               {formatSgd(totalBills)}
             </p>
           </div>
 
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
-            <p className="text-sm font-medium text-emerald-800">
+          <div className="py-2.5 sm:px-4 sm:py-1">
+            <p className="text-sm font-medium text-[#157a4b]">
               Rebates / Credits
             </p>
-            <p className="mt-0.5 text-xl font-bold text-emerald-800">
+            <p className="mt-0.5 text-xl font-bold text-[#157a4b] tabular-nums">
               {totalRebates > 0 ? `-S$${totalRebates.toFixed(2)}` : "S$0.00"}
             </p>
           </div>
 
-          <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3">
-            <p className="text-sm font-medium text-amber-900 flex items-center gap-1.5">
+          <div className="py-2.5 sm:pl-4 sm:py-1">
+            <p className="text-sm font-medium text-[#b45309] flex items-center gap-1.5">
               <CalendarClock className="h-4 w-4 shrink-0" aria-hidden="true" />
               Next Upcoming
             </p>
             {nextDue && nextDue.dueDate ? (
               <div className="mt-0.5">
-                <p className="text-lg font-bold text-slate-900 leading-snug">
+                <p className="text-lg font-bold text-[#1c1917] leading-snug tabular-nums">
                   {formatDisplayDate(nextDue.dueDate)}
                 </p>
-                <p className="text-sm font-medium text-amber-900 truncate">
+                <p className="text-sm font-medium text-[#92400e] truncate">
                   {nextDue.payee}
                   {nextDueCountdown ? ` · ${nextDueCountdown.label}` : ""}
                 </p>
               </div>
             ) : (
-              <p className="mt-0.5 text-base font-semibold text-slate-700">
+              <p className="mt-0.5 text-base font-semibold text-[#57534e]">
                 No upcoming dates
               </p>
             )}
@@ -770,10 +772,10 @@ export function LedgerPanel({
           <div
             role="status"
             aria-live="polite"
-            className="mt-4 flex items-center gap-3 rounded-xl border border-teal-300 bg-teal-50 px-4 py-3 text-base font-semibold text-teal-950"
+            className="mt-4 flex items-center gap-3 rounded-2xl border border-[#bfe0da] bg-[#ebf5f3] px-4 py-3 text-base font-semibold text-[#09453e]"
           >
             <Loader2
-              className="h-5 w-5 animate-spin text-teal-700 shrink-0"
+              className="h-5 w-5 animate-spin text-[#0f6b60] shrink-0"
               aria-hidden="true"
             />
             <span>
@@ -796,11 +798,11 @@ export function LedgerPanel({
       {/* Letter Cards List + Grouped Category Filter Pills */}
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[#1c1917]">
             Your Verified Letters
           </h2>
           {isLoading && (
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600">
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#57534e]">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               Syncing...
             </span>
@@ -822,18 +824,18 @@ export function LedgerPanel({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveFilter(pill.id)}
-                className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-sm font-bold transition-colors ${
+                className={`inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-sm font-bold transition-colors ${
                   isSelected
-                    ? "border-teal-700 bg-teal-700 text-white shadow-xs"
-                    : "border-slate-200 bg-white text-slate-800 hover:border-teal-300 hover:bg-teal-50/50"
+                    ? "border-[#0a524a] bg-[#0f6b60] text-white shadow-xs"
+                    : "border-[#ddd5c7] bg-white text-[#292524] hover:border-[#0f6b60] hover:bg-[#ebf5f3]/60"
                 }`}
               >
                 <span>{pill.label}</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${
+                  className={`rounded-full px-2 py-0.5 text-xs font-extrabold tabular-nums ${
                     isSelected
-                      ? "bg-teal-900/40 text-white"
-                      : "bg-slate-100 text-slate-700"
+                      ? "bg-white/20 text-white"
+                      : "bg-[#f3ede2] text-[#44403c]"
                   }`}
                 >
                   {pill.count}

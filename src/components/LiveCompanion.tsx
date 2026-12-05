@@ -1155,7 +1155,7 @@ export function LiveCompanion({
   return (
     <section
       aria-label="LetterLah Live Camera and Voice Companion"
-      className="flex flex-col overflow-hidden rounded-3xl border-2 border-slate-200 bg-white shadow-sm"
+      className="paper-sheet flex flex-col overflow-hidden rounded-3xl"
     >
       {/* Unmirrored Webcam Preview */}
       <div className="relative aspect-[4/3] w-full bg-slate-950">
@@ -1382,7 +1382,7 @@ export function LiveCompanion({
               type="button"
               disabled={isConnecting}
               onClick={() => void startSession()}
-              className="flex min-h-[60px] flex-1 cursor-pointer items-center justify-center gap-3 rounded-2xl bg-emerald-700 px-6 py-3.5 text-xl font-bold text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-70"
+              className="flex min-h-[60px] flex-1 cursor-pointer items-center justify-center gap-3 rounded-2xl bg-[#0f6b60] px-6 py-3.5 text-xl font-bold text-white shadow-sm transition hover:bg-[#0a524a] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0f6b60]/35 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {isConnecting ? (
                 <>
@@ -1422,7 +1422,11 @@ export function LiveCompanion({
                 ? "Ask LetterLah to speak your upcoming due bills right now"
                 : "Start Live Session first to hear spoken reminders"
             }
-            className="flex min-h-[60px] cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 border-amber-600 bg-amber-50 px-5 py-3.5 text-lg font-bold text-amber-950 transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500/40 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+            className={`flex min-h-[60px] items-center justify-center gap-2.5 rounded-2xl border-2 px-5 py-3.5 text-lg font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500/35 ${
+              isConnected
+                ? "cursor-pointer border-amber-600 bg-amber-50 text-amber-950 hover:bg-amber-100"
+                : "cursor-not-allowed border-[#e4ddd1] bg-[#f3ede2] text-[#78716c]"
+            }`}
           >
             <BellRing className="h-5 w-5" aria-hidden="true" />
             Preview Reminder
@@ -1442,24 +1446,24 @@ export function LiveCompanion({
         <div
           aria-label="Live voice captions"
           aria-live="polite"
-          className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5"
+          className="rounded-2xl border border-[#e4ddd1] bg-[#f6f2ea] px-4 py-3.5"
         >
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#57534e]">
               Live Captions
             </span>
             {transcripts.length > 0 && (
               <button
                 type="button"
                 onClick={() => setTranscripts([])}
-                className="text-xs font-semibold text-slate-500 underline hover:text-slate-800"
+                className="cursor-pointer text-xs font-semibold text-[#57534e] underline hover:text-[#1c1917]"
               >
                 Clear
               </button>
             )}
           </div>
           {transcripts.length === 0 ? (
-            <p className="text-base text-slate-600">
+            <p className="text-base text-[#57534e]">
               {isConnected
                 ? "Listening & watching... Hold up any bill or speak to LetterLah."
                 : "Press Start Live Session, then hold up any bill or official letter."}
@@ -1493,15 +1497,15 @@ export function LiveCompanion({
       </div>
 
       {/* Discreet Demo Fallback Drawer: Test Sample / Upload Letter */}
-      <div className="border-t border-slate-200 bg-slate-50/80">
+      <div className="border-t border-[#e4ddd1] bg-[#f6f2ea]/85">
         <button
           type="button"
           aria-expanded={fallbackOpen}
           onClick={() => setFallbackOpen((prev) => !prev)}
-          className="flex w-full cursor-pointer items-center justify-between px-5 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500"
+          className="flex w-full cursor-pointer items-center justify-between px-5 py-3.5 text-left text-sm font-semibold text-[#57534e] transition hover:bg-[#efe8dc] hover:text-[#1c1917] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0f6b60]"
         >
           <span className="inline-flex items-center gap-2">
-            <FileImage className="h-4 w-4 text-slate-500" aria-hidden="true" />
+            <FileImage className="h-4 w-4 text-[#78716c]" aria-hidden="true" />
             Demo Fallback: Test Sample / Upload Letter
           </span>
           {fallbackOpen ? (

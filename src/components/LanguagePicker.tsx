@@ -16,21 +16,18 @@ export function LanguagePicker({
 }: LanguagePickerProps) {
   return (
     <section aria-labelledby="language-picker-heading" className="w-full">
-      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Globe
-            className="h-5 w-5 text-emerald-700"
-            aria-hidden="true"
-          />
+          <Globe className="h-5 w-5 text-[#0f6b60]" aria-hidden="true" />
           <h2
             id="language-picker-heading"
-            className="text-base font-bold text-slate-900 sm:text-lg"
+            className="font-display text-xl font-semibold tracking-tight text-[#1c1917]"
           >
             Spoken Language
           </h2>
         </div>
         {disabled && (
-          <span className="text-sm font-medium text-slate-600">
+          <span className="text-sm font-medium text-[#57534e]">
             Stop live session to change language
           </span>
         )}
@@ -53,17 +50,14 @@ export function LanguagePicker({
               disabled={disabled}
               onClick={() => onChange(option.code)}
               className={[
-                "group relative flex min-h-[64px] flex-col items-start justify-center rounded-2xl border-2 px-3.5 py-2.5 text-left transition-all",
-                "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40",
+                "group relative flex min-h-[66px] flex-col items-start justify-center rounded-2xl border-2 px-3.5 py-2.5 text-left transition-all",
+                "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0f6b60]/30",
                 isSelected
-                  ? "border-emerald-800 bg-emerald-700 text-white shadow-sm"
-                  : "border-slate-300 bg-white text-slate-900 hover:border-emerald-500 hover:bg-emerald-50/70",
+                  ? "border-[#0a524a] bg-[#0f6b60] text-white shadow-sm"
+                  : "border-[#ddd5c7] bg-white text-[#1c1917] hover:border-[#0f6b60] hover:bg-[#ebf5f3]/70",
                 disabled
-                  ? "cursor-not-allowed opacity-65 hover:border-slate-300 hover:bg-white"
+                  ? "cursor-not-allowed opacity-65"
                   : "cursor-pointer",
-                disabled && isSelected
-                  ? "hover:border-emerald-800 hover:bg-emerald-700"
-                  : "",
               ].join(" ")}
             >
               <div className="flex w-full items-center justify-between gap-1.5">
@@ -82,7 +76,7 @@ export function LanguagePicker({
               <span
                 className={[
                   "mt-0.5 text-sm font-medium leading-tight",
-                  isSelected ? "text-emerald-100" : "text-slate-600",
+                  isSelected ? "text-[#d2ece7]" : "text-[#57534e]",
                 ].join(" ")}
               >
                 {option.label}

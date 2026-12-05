@@ -1,39 +1,138 @@
 @import "tailwindcss";
 
+/* Self-hosted Atkinson Hyperlegible (Braille Institute low-vision / senior readability face) */
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  --background: #fafaf7;
-  --foreground: #111827;
-  --surface: #ffffff;
-  --border: #d1d5db;
-  --accent: #0f766e;
-  --accent-strong: #115e59;
+  --bg-paper: #fbf8f3;
+  --bg-linen: #f3ede2;
+  --surface-sheet: #ffffff;
+  --ink-primary: #1c1917;
+  --ink-secondary: #57534e;
+  --border-warm: #e4ddd1;
+  --border-strong: #cfc5b4;
+  --accent-jade: #0f6b60;
+  --accent-jade-hover: #0a524a;
+  --accent-jade-soft: #ebf5f3;
   --warning: #b45309;
   --danger: #b91c1c;
-  --success: #15803d;
+  --success: #157a4b;
+  --shadow-sheet:
+    0 1px 2px rgba(28, 25, 23, 0.04),
+    0 8px 24px -8px rgba(28, 25, 23, 0.08);
 }
 
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  background-color: var(--bg-paper);
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  caret-color: var(--accent-jade);
   font-family:
+    "Atkinson Hyperlegible",
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
-    Roboto,
     "Noto Sans SC",
     "Noto Sans Tamil",
     sans-serif;
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  font-family:
+    "Iowan Old Style",
+    "Palatino Linotype",
+    Georgia,
+    "Noto Serif SC",
+    serif;
+}
+
+.paper-sheet {
+  background-color: var(--surface-sheet);
+  border: 1px solid var(--border-warm);
+  box-shadow: var(--shadow-sheet);
+}
+
+::selection {
+  background-color: #d2ece7;
+  color: #09453e;
+}
+
+a {
+  text-underline-offset: 3px;
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--accent-jade);
   outline-offset: 2px;
+}
+
+/* Warm, unobtrusive scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-linen);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+  border: 2px solid var(--bg-linen);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a89d8b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

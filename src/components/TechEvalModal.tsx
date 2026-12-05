@@ -270,21 +270,21 @@ export function TechEvalModal({ isOpen, onClose }: TechEvalModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[#e4ddd1] bg-[#fbf8f3] shadow-2xl">
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 border border-teal-200 text-teal-800">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#e4ddd1] bg-[#fbf8f3]/95 backdrop-blur-xs px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ebf5f3] border border-[#bfe0da] text-[#0f6b60]">
               <FlaskConical className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <h2
                 id="tech-eval-modal-title"
-                className="text-xl font-bold text-slate-950"
+                className="font-display text-2xl font-bold tracking-tight text-[#1c1917]"
               >
                 Architecture &amp; Verification Evals
               </h2>
-              <p className="text-xs font-medium text-slate-600">
+              <p className="text-xs font-medium text-[#57534e]">
                 Two-stage Gemini 4 verification pipeline + Singapore bill
                 benchmark
               </p>
@@ -295,7 +295,7 @@ export function TechEvalModal({ isOpen, onClose }: TechEvalModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close Tech and Eval modal"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[#ddd5c7] bg-white text-[#44403c] hover:bg-[#f3ede2]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -407,13 +407,13 @@ export function TechEvalModal({ isOpen, onClose }: TechEvalModalProps) {
 
             {evalData ? (
               <div className="mt-3 space-y-3">
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5">
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/90 px-5 py-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
                         Overall Pass Rate
                       </p>
-                      <p className="text-2xl font-extrabold text-emerald-950">
+                      <p className="font-display text-3xl font-bold text-emerald-950 tabular-nums">
                         {evalData.passed} / {evalData.total} Passed (
                         {evalData.passRate}%)
                       </p>

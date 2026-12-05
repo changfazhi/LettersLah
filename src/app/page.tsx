@@ -128,20 +128,20 @@ function LetterLahWorkspace() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafaf7] text-slate-900">
+    <div className="min-h-screen bg-[#fbf8f3] text-[#1c1917]">
       {/* Sticky High-Contrast Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-[#e4ddd1] bg-[#fbf8f3]/95 backdrop-blur-xs">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           {/* Branding */}
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0f6b60] text-white shadow-xs">
               <MailCheck className="h-6 w-6" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-slate-950 leading-none">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#1c1917] leading-none">
                 LetterLah
               </h1>
-              <p className="mt-0.5 text-xs font-medium text-slate-600">
+              <p className="mt-0.5 text-xs font-medium text-[#57534e]">
                 Singapore Senior Mail Companion
               </p>
             </div>
@@ -151,16 +151,16 @@ function LetterLahWorkspace() {
           <div
             role="group"
             aria-label="View mode"
-            className="inline-flex rounded-xl border border-slate-300 bg-slate-100 p-1"
+            className="inline-flex rounded-xl border border-[#ddd5c7] bg-[#f3ede2] p-1"
           >
             <button
               type="button"
               onClick={() => updateQueryParams(householdId, "senior")}
               aria-pressed={mode === "senior"}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors ${
+              className={`inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-bold transition-colors ${
                 mode === "senior"
-                  ? "bg-teal-700 text-white shadow-xs"
-                  : "text-slate-700 hover:text-slate-950"
+                  ? "bg-[#0f6b60] text-white shadow-xs"
+                  : "text-[#44403c] hover:text-[#1c1917]"
               }`}
             >
               <UserRound className="h-4 w-4" aria-hidden="true" />
@@ -170,10 +170,10 @@ function LetterLahWorkspace() {
               type="button"
               onClick={() => updateQueryParams(householdId, "family")}
               aria-pressed={mode === "family"}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors ${
+              className={`inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-bold transition-colors ${
                 mode === "family"
-                  ? "bg-teal-700 text-white shadow-xs"
-                  : "text-slate-700 hover:text-slate-950"
+                  ? "bg-[#0f6b60] text-white shadow-xs"
+                  : "text-[#44403c] hover:text-[#1c1917]"
               }`}
             >
               <Users className="h-4 w-4" aria-hidden="true" />
@@ -186,7 +186,7 @@ function LetterLahWorkspace() {
             {isEditingHousehold ? (
               <form
                 onSubmit={handleHouseholdSubmit}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-teal-400 bg-white px-2 py-1"
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#0f6b60] bg-white px-2 py-1"
               >
                 <label htmlFor="household-code-input" className="sr-only">
                   Household code
@@ -198,11 +198,11 @@ function LetterLahWorkspace() {
                   onChange={(e) => setHouseholdInput(e.target.value)}
                   placeholder="demo"
                   autoFocus
-                  className="w-24 bg-transparent px-1 text-sm font-mono font-bold text-slate-900 focus:outline-none"
+                  className="w-24 bg-transparent px-1 text-sm font-mono font-bold text-[#1c1917] focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="rounded-lg bg-teal-700 px-2.5 py-1 text-xs font-bold text-white hover:bg-teal-800"
+                  className="cursor-pointer rounded-lg bg-[#0f6b60] px-2.5 py-1 text-xs font-bold text-white hover:bg-[#0a524a]"
                 >
                   Go
                 </button>
@@ -212,11 +212,11 @@ function LetterLahWorkspace() {
                 type="button"
                 onClick={() => setIsEditingHousehold(true)}
                 title="Switch household code"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#ddd5c7] bg-white px-3 py-1.5 text-sm font-semibold text-[#292524] hover:border-[#0f6b60] hover:bg-[#ebf5f3]/60 transition-colors"
               >
-                <Home className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                <span className="text-slate-500">Household:</span>
-                <span className="font-mono font-bold text-slate-950">
+                <Home className="h-4 w-4 text-[#0f6b60]" aria-hidden="true" />
+                <span className="text-[#57534e]">Household:</span>
+                <span className="font-mono font-bold text-[#1c1917]">
                   {householdId}
                 </span>
               </button>
@@ -225,10 +225,10 @@ function LetterLahWorkspace() {
             <button
               type="button"
               onClick={() => setIsTechModalOpen(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#ddd5c7] bg-white px-3 py-1.5 text-sm font-semibold text-[#292524] hover:border-[#0f6b60] hover:bg-[#ebf5f3]/60 transition-colors"
             >
               <FlaskConical
-                className="h-4 w-4 text-teal-700"
+                className="h-4 w-4 text-[#0f6b60]"
                 aria-hidden="true"
               />
               <span>Tech &amp; Eval</span>
@@ -238,7 +238,7 @@ function LetterLahWorkspace() {
               type="button"
               onClick={handleResetDemo}
               disabled={isResetting}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-amber-400 hover:bg-amber-50 hover:text-amber-950 disabled:opacity-50"
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#ddd5c7] bg-white px-3 py-1.5 text-sm font-semibold text-[#44403c] hover:border-amber-500 hover:bg-amber-50 hover:text-amber-950 disabled:opacity-50 transition-colors"
             >
               {isResetting ? (
                 <Loader2
@@ -260,72 +260,72 @@ function LetterLahWorkspace() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         {mode === "senior" ? (
-          <div className="flex flex-col gap-5">
-            {/* Scannable 3-Step Flow Bar */}
+          <div className="flex flex-col gap-6">
+            {/* Calm, Scannable 3-Step Flow Strip */}
             <ol
               aria-label="How LetterLah works"
-              className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+              className="grid grid-cols-1 divide-y divide-[#e4ddd1] rounded-2xl border border-[#e4ddd1] bg-[#f3ede2]/80 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
             >
-              <li className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+              <li className="flex items-center justify-between gap-3 px-4 py-3.5">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm font-extrabold text-white">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0f6b60] text-sm font-bold text-white tabular-nums">
                     1
                   </span>
                   <div>
-                    <p className="text-base font-bold text-slate-950 leading-tight">
+                    <p className="text-base font-bold text-[#1c1917] leading-tight">
                       Choose Language
                     </p>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-[#57534e]">
                       Mandarin, Hokkien, Teochew &amp; more
                     </p>
                   </div>
                 </div>
                 <ArrowRight
-                  className="hidden h-4 w-4 shrink-0 text-slate-400 sm:block"
+                  className="hidden h-4 w-4 shrink-0 text-[#a89d8b] sm:block"
                   aria-hidden="true"
                 />
               </li>
 
-              <li className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+              <li className="flex items-center justify-between gap-3 px-4 py-3.5">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm font-extrabold text-white">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0f6b60] text-sm font-bold text-white tabular-nums">
                     2
                   </span>
                   <div>
-                    <p className="text-base font-bold text-slate-950 leading-tight">
+                    <p className="text-base font-bold text-[#1c1917] leading-tight">
                       Hold Up Letter to Camera
                     </p>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-[#57534e]">
                       Speaks aloud hands-free, no button needed
                     </p>
                   </div>
                 </div>
                 <ArrowRight
-                  className="hidden h-4 w-4 shrink-0 text-slate-400 sm:block"
+                  className="hidden h-4 w-4 shrink-0 text-[#a89d8b] sm:block"
                   aria-hidden="true"
                 />
               </li>
 
-              <li className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-sm font-extrabold text-white">
+              <li className="flex items-center gap-3 px-4 py-3.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#157a4b] text-sm font-bold text-white tabular-nums">
                   3
                 </span>
                 <div>
-                  <p className="text-base font-bold text-slate-950 leading-tight">
+                  <p className="text-base font-bold text-[#1c1917] leading-tight">
                     Verified &amp; Saved Automatically
                   </p>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-[#57534e]">
                     Double-checked &amp; synced to Family Mode
                   </p>
                 </div>
               </li>
             </ol>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+            <div className="grid grid-cols-1 gap-7 lg:grid-cols-12 items-start">
               {/* Left / Primary Column: Language Picker + Live Camera Companion */}
-              <div className="flex flex-col gap-5 lg:col-span-7">
+              <div className="flex flex-col gap-6 lg:col-span-7">
                 <LanguagePicker
                   value={language}
                   onChange={setLanguage}
@@ -373,9 +373,9 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#fafaf7] p-6 text-lg font-semibold text-slate-700">
+        <div className="flex min-h-screen items-center justify-center bg-[#fbf8f3] p-6 text-lg font-semibold text-[#57534e]">
           <Loader2
-            className="mr-2.5 h-6 w-6 animate-spin text-teal-700"
+            className="mr-2.5 h-6 w-6 animate-spin text-[#0f6b60]"
             aria-hidden="true"
           />
           Loading LetterLah...
